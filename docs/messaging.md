@@ -14,6 +14,8 @@ Ajudar quem quer conversar no dia a dia a estudar o vocabulário do HSK numa ord
 
 Fechada. Não mexer sem o Eduardo pedir.
 
+> **28/11/2026, proposta em aberto.** Com a skill 0.8.0 há uma proposta de novo norte (três mensagens: as mesmas palavras por situação; um curso que se ajusta a você; feito para confiar), com alternativas de copy por trecho: https://claude.ai/artifact/EzZSrh8NCVbGych3Pc49wj. Nada dela está decidido. Até o Eduardo escolher, valem as mensagens deste arquivo; só a lista de fatos abaixo já foi atualizada.
+
 ## Para quem
 
 Dois leitores, nesta ordem de importância.
@@ -70,7 +72,7 @@ O site e a skill usam palavras diferentes para a mesma coisa. No site, use sempr
 
 Nunca escrever "sitting", "part", "topic" ou "category" no site. Única exceção (18/11/2026): a linha do FAQ "How long is a lesson?" que avisa que, dentro da skill, a situação se chama lesson e a sessão do dia, part.
 
-## O que a skill faz hoje (v0.5.6)
+## O que a skill faz hoje (v0.8.0, ainda não publicada em 28/11/2026)
 
 Só afirme no site o que está nesta lista ou no README da skill.
 
@@ -78,17 +80,21 @@ Só afirme no site o que está nesta lista ou no README da skill.
 
 | Nível | Palavras | Situações | Aulas no ritmo 3 / 5 / 7 |
 | --- | --- | --- | --- |
-| HSK 1 | 300 | 22 | 97 / 58 / 42 |
+| HSK 1 | 300 | 22 | 96 / 58 / 41 |
 | HSK 2 | 200 | 19 | 66 / 38 / 29 |
-| HSK 3 | 500 | 37 | 168 / 94 / 69 |
+| HSK 3 | 500 | 37 | 168 / 94 / 68 |
 | HSK 4 | 1.000 | 56 | 319 / 173 / 130 |
 
-- **HSK 5 e 6:** as listas oficiais estão incluídas. O mapa ainda não foi escrito, e a skill monta um quando a pessoa começa o nível.
+- **HSK 5 e 6:** as listas oficiais estão incluídas, mas a skill não oferece esses níveis enquanto não tiverem mapa escrito e conferido. Não dizer que o Claude monta o mapa na hora.
 - **Lista usada:** o syllabus do HSK publicado em novembro de 2025.
 - **Cada nível abre com um jump start.** Ao terminar um nível, o curso segue para o próximo e as palavras antigas continuam voltando.
-- **Uma aula dura cerca de uma hora:** revisão, palavras novas e chunks, três baterias de tradução (chunks, frases completas, sequências) e escuta (ditado e narração) ou leitura com reescrita.
-- **Ritmo:** 3, 5 ou 7 palavras novas por aula, ou qualquer outro número.
-- **Áudio:** opcional, até dois clipes curtos por aula (ditado e narração de uma pessoa), com um provedor de voz como o ElevenLabs.
+- **Duração:** as primeiras aulas do curso levam dez ou quinze minutos (quase não há palavras); depois, de meia hora a uma hora, porque a prática acompanha a quantidade de palavras novas. Não dizer "about an hour" sem essa ressalva. Os passos: revisão, palavras novas e chunks, três baterias de tradução (chunks, frases completas, sequências) e escuta (ditado e narração) ou leitura com reescrita.
+- **Ritmo:** leve, recomendado ou intenso (cerca de 3, 5 ou 7 palavras novas por aula). Não há mais "qualquer número". Dá para trocar a qualquer momento; a aula já começada termina no ritmo antigo.
+- **Começar no meio:** a pessoa escolhe o nível e a aula de partida, e pode marcar aulas como conhecidas: elas saem do curso e do progresso, e as palavras delas vêm com lembrete quando uma aula as usa.
+- **Tabela de palavras:** mostra os traços ao passar o cursor e toca a palavra numa voz nativa ao clicar (HSK 1 a 4; três leituras raras ainda sem gravação).
+- **Progresso:** escrito por um script, não pelo tutor à mão. Um cartão mostra o curso e deixa trocar ritmo e ordem.
+- **Como é conferida:** cada mapa é contado por script; 52 testes automáticos rodam a cada versão; a 0.8.0 passou por duas revisões independentes e por simulações de aula. Nem toda versão anterior foi simulada: não dizer que todas foram.
+- **Áudio da escuta:** opcional, até dois clipes curtos por aula (ditado e narração de uma pessoa), com um provedor de voz como o ElevenLabs.
 - **Idioma:** a skill explica e corrige na língua em que a pessoa escreve.
 - **Onde fica salvo:** no projeto do Claude. Abre um chat novo, em qualquer aparelho, e diz "next lesson".
 - **Preço:** grátis. Precisa de uma conta do Claude.

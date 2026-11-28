@@ -4,6 +4,7 @@ Ponto de partida para o próximo chat que mexer no site. Leia este arquivo intei
 
 - **Converse com o Eduardo em português.** Todo o texto público do site é em inglês.
 - **O site já está construído e no ar.** O design em ladrilhos está feito; a fase atual é revisar a copy.
+- **28/11/2026: branch `skill-0.8`, fora da produção.** Traz só correções de fato para a skill 0.8.0 (versão, números de aulas do HSK 1 e 3, ritmo sem "any number", HSK 5 e 6 não oferecidos, duração das aulas, aulas conhecidas no FAQ) e a lista de fatos do `docs/messaging.md`. Só deve ir para a `main` no dia em que a 0.8.0 for publicada. A proposta de novo norte e as alternativas de copy por trecho estão em https://claude.ai/artifact/EzZSrh8NCVbGych3Pc49wj e esperam a escolha do Eduardo; ficaram de fora o card do diálogo da seção 04 (ainda com duas vozes), o seletor que ainda mostra HSK 5 e 6, e o FAQ "How is it being built?".
 - **Para mexer em texto, comece pelo `docs/messaging.md`** (reescrito em 15/11/2026): leitores, as três mensagens, vocabulário do site, o que a skill faz na v0.4.0, tom e a mensagem para abrir o chat de copy.
 
 ## Links
