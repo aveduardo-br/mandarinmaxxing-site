@@ -72,7 +72,7 @@ O site e a skill usam palavras diferentes para a mesma coisa. No site, use sempr
 
 Nunca escrever "sitting", "part", "topic" ou "category" no site. Única exceção (18/11/2026): a linha do FAQ "How long is a lesson?" que avisa que, dentro da skill, a situação se chama lesson e a sessão do dia, part.
 
-## O que a skill faz hoje (v0.8.0, ainda não publicada em 28/11/2026)
+## O que a skill faz hoje (v0.8.0, publicada em 28/11/2026)
 
 Só afirme no site o que está nesta lista ou no README da skill.
 
