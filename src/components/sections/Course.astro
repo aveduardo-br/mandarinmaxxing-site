@@ -6,7 +6,7 @@
 // would finish at one a day, counted from today. Changing a selector flips the number.
 // Selector tiles work like the side nav: hanzi on grey while off, the digit on orange when chosen.
 //
-// HSK 1 to 4 use the real numbers of their maps (HSK 1: 97, 58 and 42 lessons at 3, 5 and 7 words).
+// HSK 1 to 4 use the real numbers of their maps (HSK 1: 96, 58 and 41 lessons at 3, 5 and 7 words).
 // Only HSK 1 carries its situations on the tiles. HSK 5 and 6 have no hand-made map, so their number is
 // the word count divided by the pace, and the finish date is marked as an estimate. The tiles are a
 // showcase: which hanzi each one carries is not meant to match the data one to one.
@@ -53,11 +53,11 @@ const info = situations.map((s) => ({
 }));
 
 // Lessons at each pace for the levels mapped by hand (HSK 1 to 4): the parts of each map, from the
-// header of maps/hsk-N.md in the skill repository (v0.4.0). HSK 5 and 6 are estimated.
+// header of maps/hsk-N.md in the skill repository (v0.8.0). HSK 5 and 6 are estimated.
 const MAPS: Record<number, Record<string, number>> = {
-  1: { '3': 97, '5': 58, '7': 42 },
+  1: { '3': 96, '5': 58, '7': 41 },
   2: { '3': 66, '5': 38, '7': 29 },
-  3: { '3': 168, '5': 94, '7': 69 },
+  3: { '3': 168, '5': 94, '7': 68 },
   4: { '3': 319, '5': 173, '7': 130 },
 };
 const MAPPED = MAPS[1];
@@ -97,7 +97,7 @@ const data = { digits: DIGITS, levels, info, muted: MUTED };
         <div class="tiles" role="group" aria-label="New words a lesson" data-pace-group>
           {paces.map((p) => <button class="st" type="button" data-cuelume-select data-pace={p.key} data-zh={p.zh} aria-pressed={p.key === START ? 'true' : 'false'} aria-label={`${p.words} new words a lesson`} />)}
         </div>
-        <p>Three is light, seven is intense. Or ask for any number.</p>
+        <p>Three is light, five is recommended, seven is intense.</p>
       </div>
       <div class="mod out">
         <div class="label-row">
@@ -108,8 +108,8 @@ const data = { digits: DIGITS, levels, info, muted: MUTED };
               <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.25"></circle><path d="M7 6.2v3.6M7 4.2v.01"></path></svg>
             </button>
             <span class="pinfo-pop" id="pace-info" role="tooltip">
-              HSK 5 and 6 aren’t mapped into situations yet. Claude builds the map when you start the level, so this
-              count is an estimate.
+              HSK 5 and 6 aren’t mapped into situations yet, so the skill doesn’t offer them for now. This count
+              is an estimate of what they will be.
             </span>
           </span>
         </div>
