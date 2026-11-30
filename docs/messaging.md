@@ -72,7 +72,7 @@ O site e a skill usam palavras diferentes para a mesma coisa. No site, use sempr
 
 Nunca escrever "sitting", "part", "topic" ou "category" no site. Única exceção (18/11/2026): a linha do FAQ "How long is a lesson?" que avisa que, dentro da skill, a situação se chama lesson e a sessão do dia, part.
 
-## O que a skill faz hoje (v0.8.0, publicada em 28/11/2026)
+## O que a skill faz hoje (v0.9.0, publicada em 30/11/2026)
 
 Só afirme no site o que está nesta lista ou no README da skill.
 
@@ -88,12 +88,13 @@ Só afirme no site o que está nesta lista ou no README da skill.
 - **HSK 5 e 6:** as listas oficiais estão incluídas, mas a skill não oferece esses níveis enquanto não tiverem mapa escrito e conferido. Não dizer que o Claude monta o mapa na hora.
 - **Lista usada:** o syllabus do HSK publicado em novembro de 2025.
 - **Cada nível abre com um jump start.** Ao terminar um nível, o curso segue para o próximo e as palavras antigas continuam voltando.
-- **Duração:** as primeiras aulas do curso levam dez ou quinze minutos (quase não há palavras); depois, de meia hora a uma hora, porque a prática acompanha a quantidade de palavras novas. Não dizer "about an hour" sem essa ressalva. Os passos: revisão, palavras novas e chunks, três baterias de tradução (chunks, frases completas, sequências) e escuta (ditado e narração) ou leitura com reescrita.
+- **Duração:** as primeiras aulas do curso levam dez ou quinze minutos (quase não há palavras); depois, de meia hora a uma hora, porque a prática acompanha a quantidade de palavras novas. A aula mira cerca de uma hora e termina antes quando as palavras são poucas. Não dizer "about an hour" sem essa ressalva.
+- **Os passos (0.9.0):** revisão; palavras novas e chunks; três baterias, todas respondidas em mandarim (1: traduções que crescem; 2: perguntas sobre o aluno, feitas em mandarim, e situações com objetivo; 3: situações com mais informação e uma ou duas conversas curtas com o tutor); escuta, só com áudio. **Não há mais leitura na aula** (só a pedido) e **não há múltipla escolha em nenhum passo.** Sem áudio, a aula termina depois das baterias.
 - **Ritmo:** leve, recomendado ou intenso (cerca de 3, 5 ou 7 palavras novas por aula). Não há mais "qualquer número". Dá para trocar a qualquer momento; a aula já começada termina no ritmo antigo.
 - **Começar no meio:** a pessoa escolhe o nível e a aula de partida, e pode marcar aulas como conhecidas: elas saem do curso e do progresso, e as palavras delas vêm com lembrete quando uma aula as usa.
 - **Tabela de palavras:** mostra os traços ao passar o cursor e toca a palavra numa voz nativa ao clicar (HSK 1 a 4; três leituras raras ainda sem gravação).
 - **Progresso:** escrito por um script, não pelo tutor à mão. Um cartão mostra o curso e deixa trocar ritmo e ordem.
-- **Como é conferida:** cada mapa é contado por script; 52 testes automáticos rodam a cada versão; a 0.8.0 passou por duas revisões independentes e por simulações de aula. Nem toda versão anterior foi simulada: não dizer que todas foram.
+- **Como é conferida:** cada mapa é contado por script; 62 testes automáticos rodam a cada versão; a 0.8.0 passou por duas revisões independentes e por simulações de aula, e a 0.9.0 por três rodadas de simulação (duas com tutores independentes e juiz). Nem toda versão anterior foi simulada: não dizer que todas foram.
 - **Áudio da escuta:** opcional, até dois clipes curtos por aula (ditado e narração de uma pessoa), com um provedor de voz como o ElevenLabs.
 - **Idioma:** a skill explica e corrige na língua em que a pessoa escreve.
 - **Onde fica salvo:** no projeto do Claude. Abre um chat novo, em qualquer aparelho, e diz "next lesson".
