@@ -13,10 +13,9 @@ export const SKILL_VERSION = 'v0.9.1';
 export const sections = [
   { id: 'what-it-is', num: '01', title: 'What it is' },
   { id: 'topics', num: '02', title: 'Situations, not chapters' },
-  { id: 'chunks', num: '03', title: 'Chunks' },
-  { id: 'lesson', num: '04', title: 'A lesson, step by step' },
-  { id: 'course', num: '05', title: 'Your course' },
-  { id: 'install', num: '06', title: 'Install' },
+  { id: 'how', num: '03', title: 'How a lesson is built' },
+  { id: 'course', num: '04', title: 'Your course' },
+  { id: 'install', num: '05', title: 'Install' },
 ] as const;
 
 // the block after the questions: where the words come from and the studies behind the method
