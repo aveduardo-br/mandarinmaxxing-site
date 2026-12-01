@@ -15,16 +15,20 @@ interface Props {
   id: string;
   kicker: string;
   title: string;
+  /** the headline's dimmed second line, and the head's tile (see SectionHead.astro) */
+  sub?: string;
+  digit?: string;
+  zh?: string;
   items: Item[];
   openFirst?: boolean;
   section?: boolean; // counts as a section for the nav and the reveal on scroll
 }
-const { id, kicker, title, items, openFirst = false, section = false } = Astro.props;
+import SectionHead from './SectionHead.astro';
+const { id, kicker, title, sub, digit, zh, items, openFirst = false, section = false } = Astro.props;
 ---
 
 <section id={id} class="faq" data-section={section ? '' : undefined}>
-  <p class="kicker">{kicker}</p>
-  <h2 class="title display">{title}</h2>
+  <SectionHead name={kicker} head={title} sub={sub} digit={digit} zh={zh} />
   {
     items.map((it, i) => {
       const open = openFirst && i === 0;
@@ -92,16 +96,6 @@ const { id, kicker, title, items, openFirst = false, section = false } = Astro.p
     flex-direction: column;
     gap: 16px;
     padding-top: 48px;
-  }
-  .kicker {
-    font-size: var(--fs-caption);
-    line-height: var(--lh-caption);
-    color: var(--muted);
-  }
-  .title {
-    font-size: var(--fs-h2);
-    line-height: var(--lh-h2);
-    color: var(--text);
   }
   .item {
     scroll-margin-top: var(--jump-offset, 48px);
