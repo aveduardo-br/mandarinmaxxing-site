@@ -2,13 +2,15 @@
 // Section 03 — "How a lesson is built". Takes the place of the old Chunks and "A lesson, step by step"
 // sections. A lesson is assembled in tiles (docs/ladrilhos.md), like a crossword, in nine short steps
 // (new word, chunk, swap, gaps, last lesson, spaced review ×2, the situation, part 2); the tenth
-// step swaps the tiles for the whole level: rings of pieces, one piece per lesson, each with a hanzi
-// from that lesson. Everything sits in the page's column: the step's text on the left, the board on
-// the right (text above on phones).
-// Nothing here follows the scroll. The steps play by themselves while the section is on screen (the
-// current segment of the line above fills up, then the next step comes), wait while the pointer is
-// over the board, and can be moved by hand: a click on the line, the two small arrows above the
-// step's name, or the left and right keys.
+// step swaps them for the whole level: square rings of tiles, one tile per lesson, each with a hanzi
+// from that lesson. Everything sits in the page's column: on the left a list of the four parts
+// (Chunks, Last lesson comes back, Spaced review, One situation at a time), on the right the board
+// (list above the board on phones).
+// The list is the control: one part is open at a time, showing the current step's text and, to its
+// left, one mark per step of that part. Nothing follows the scroll. The steps play by themselves
+// while the section is on screen (the current mark fills up, then the next step comes; after a
+// part's last step the next part opens), wait while the pointer is over the board, and can be
+// moved by hand: a click on a part's name or on a mark, or the left and right keys.
 // The tiles here are built by this file's own script (two states: orange or off), not by tiles.ts,
 // but they flip with the same timing. Every hanzi must be in public/fonts/zpix-site.woff
 // (scripts/subset-zpix.py).
@@ -23,17 +25,7 @@ import Section from '../Section.astro';
   <div class="hw" data-how>
     <div class="hw-wrap" data-hw="wrap">
       <div class="hw-panel">
-        <div class="hw-nav">
-          <button type="button" data-hw="prev" aria-label="Previous step">
-            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" aria-hidden="true"><path d="M13 6H1M5.5 1.5 1 6l4.5 4.5" stroke="currentColor" stroke-width="1.5"></path></svg>
-          </button>
-          <button type="button" data-hw="next" aria-label="Next step">
-            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" aria-hidden="true"><path d="M1 6h12M8.5 1.5 13 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5"></path></svg>
-          </button>
-          <div class="hw-bar" data-hw="bar"></div>
-        </div>
-        <h3 class="hw-title" data-hw="title"></h3>
-        <p class="hw-text" data-hw="text"></p>
+        <div class="hw-list" data-hw="list"></div>
       </div>
       <div class="hw-stage" data-hw="stage">
         <div class="hw-grid" data-hw="grid"></div>
@@ -47,53 +39,6 @@ import Section from '../Section.astro';
 
 <style is:global>
   /* global: most of the board is built in JS. Everything is under .hw / .hw-hov. */
-  /* where you are, right after the arrows: one short segment per step, grouped by part. Lit up to
-     the current step; the current one fills with orange while its step plays (--hw-p, 0 to 1, set
-     by the script's clock). */
-  .hw-bar {
-    display: flex;
-    gap: 7px;
-    margin-left: 6px;
-  }
-  .hw-grp {
-    display: flex;
-    gap: 2px;
-  }
-  .hw-nav .hw-bar button {
-    width: 14px;
-    height: 24px;
-    border: 0;
-    padding: 0;
-    background: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-  }
-  .hw-bar button i {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 2px;
-    background: #2a2a2a;
-    transition: background-color 0.3s ease;
-  }
-  .hw-bar button:hover i {
-    background: #4a4a4a;
-  }
-  .hw-bar button.seen i,
-  .hw-bar button.on i {
-    background: #5c5c5c;
-  }
-  .hw-bar button.on i::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--accent);
-    transform-origin: 0 50%;
-    transform: scaleX(var(--hw-p, 0));
-    transition: transform 0.12s linear;
-  }
-
   .hw-wrap {
     position: relative;
     display: flex;
@@ -101,61 +46,116 @@ import Section from '../Section.astro';
     gap: 24px;
   }
   .hw-panel {
-    /* from the top, not centred: the arrows stay where they are when a step's text is longer */
+    /* from the top, not centred: the list stays where it is when a step's text is longer */
     align-self: flex-start;
-    padding-top: 56px;
+    padding-top: 44px;
     flex: 1 1 0;
     min-width: 0;
+  }
+  /* the four parts, one open at a time (built in JS) */
+  .hw-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
   }
-  .hw-title {
+  .hw-ihead {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 6px 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
     font-family: var(--f-display);
     font-size: var(--fs-h3);
     line-height: var(--lh-h3);
     font-weight: 500;
+    color: var(--muted-2);
+    transition: color 0.25s ease;
+  }
+  .hw-ihead:hover {
+    color: var(--text-dim);
+  }
+  .hw-item.open .hw-ihead {
     color: var(--text);
+    cursor: default;
   }
-  /* previous / next: two small arrows above the step's name */
-  .hw-nav {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    margin: 0 0 2px -7px;
-  }
-  .hw-nav button {
-    width: 28px;
-    height: 24px;
-    border: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
-    transition:
-      color 0.15s ease,
-      opacity 0.2s ease;
-  }
-  .hw-nav button:hover {
-    color: var(--text);
-  }
-  .hw-nav button:disabled {
-    opacity: 0.3;
-    pointer-events: none;
-  }
-  .hw-nav button:focus-visible,
-  .hw-bar button:focus-visible {
+  .hw-ihead:focus-visible,
+  .hw-marks button:focus-visible {
     outline: 1px solid var(--text);
     outline-offset: 2px;
   }
+  /* the body opens by growing its grid row from 0 to its own height */
+  .hw-ibody {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.4s cubic-bezier(0.3, 0.1, 0.2, 1),
+      opacity 0.25s ease;
+  }
+  .hw-item.open .hw-ibody {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 0s, 0.12s;
+  }
+  .hw-iin {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    gap: 12px;
+  }
+  /* the steps of the open part: one mark each, stacked to the left of the text. Lit up to the
+     current step; the current one fills downwards while its step plays (--hw-p, 0 to 1, set by
+     the script's clock). */
+  .hw-marks {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-block: 4px 14px;
+  }
+  .hw-marks button {
+    flex: 1 1 0;
+    width: 12px;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: flex-start;
+  }
+  .hw-marks button i {
+    position: relative;
+    display: block;
+    width: 2px;
+    height: 100%;
+    background: #2a2a2a;
+    transition: background-color 0.3s ease;
+  }
+  .hw-marks button:hover i {
+    background: #4a4a4a;
+  }
+  .hw-marks button.seen i,
+  .hw-marks button.on i {
+    background: #5c5c5c;
+  }
+  .hw-marks button.on i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: 50% 0;
+    transform: scaleY(var(--hw-p, 0));
+    transition: transform 0.12s linear;
+  }
   .hw-text {
+    flex: 1 1 0;
+    min-width: 0;
     font-size: 16px;
     line-height: 26px;
     color: rgba(224, 224, 224, 0.8);
-    min-height: 182px;
+    min-height: 130px;
+    padding-bottom: 10px;
   }
   .hw-text .hi {
     font-weight: 500;
@@ -236,7 +236,7 @@ import Section from '../Section.astro';
   }
   /* every piece is an off tile, today's lesson is orange. Under the pointer the whole situation
      turns orange and everything else steps back. */
-  .hw-sg path {
+  .hw-sg rect {
     fill: #1e1e1e;
     transition: fill 0.2s ease;
   }
@@ -250,19 +250,25 @@ import Section from '../Section.astro';
     -webkit-user-select: none;
     transition: fill 0.2s ease;
   }
-  .hw-sg.today path,
-  .hw-rings.hovering .hw-sg.kin path {
+  .hw-sg.today rect,
+  .hw-rings.hovering .hw-sg.kin rect {
     fill: var(--accent);
   }
   .hw-sg.today text,
   .hw-rings.hovering .hw-sg.kin text {
     fill: #161616;
   }
-  .hw-rings.hovering .hw-sg:not(.kin) path {
+  .hw-rings.hovering .hw-sg:not(.kin) rect {
     fill: #161616;
   }
   .hw-rings.hovering .hw-sg:not(.kin) text {
     fill: #3a3a3a;
+  }
+  /* a place with no lesson in it: a dashed outline, like the empty tiles of the scoreboard */
+  .hw-ghost {
+    fill: none;
+    stroke: #2a2a2a;
+    stroke-dasharray: 2 2;
   }
   .hw-rings.show .hw-sg {
     scale: 1;
@@ -437,7 +443,7 @@ import Section from '../Section.astro';
       padding-top: 0;
     }
     .hw-text {
-      min-height: 156px;
+      min-height: 140px;
     }
     .hw-stage {
       flex: none;
@@ -518,7 +524,7 @@ import Section from '../Section.astro';
     set:{'0,0':['那','off'],'1,0':['个','off'],'2,0':['店','off'],'3,0':['的','off'],'4,0':['东','off'],'5,0':['西','off'],'6,0':['太','off'],'7,0':['贵','off'],'8,0':['了','off'],
          '1,2':['没','orange'],'2,2':['有','orange'],'3,2':['便','orange'],'4,2':['宜','orange'],'5,2':['的','orange'],'6,2':['吗','orange']},
     tags:[{x:3.14,b:1.86,e:'Part 2 · today'},{x:3.14,y:3.14,m:'“Don’t you have a cheaper one?”'}]},
-   {sec:3,text:'Now the whole level. Each piece is a lesson like this one, 58 in all, running from your first words in the middle to what is still ahead at the rim. <span class="hi">Hover a piece.</span>',focus:[4,1],zoom:true,
+   {sec:3,text:'Now the whole level. Each tile is a lesson like this one, 58 in all, running from your first words in the middle to what is still ahead at the edge. <span class="hi">Hover a tile.</span>',focus:[4,1],zoom:true,
     set:{},
     tags:[]}
   ];
@@ -530,20 +536,29 @@ import Section from '../Section.astro';
 
   // stepper (left panel)
   const root=document.querySelector('[data-how]');const $=n=>root.querySelector('[data-hw='+n+']');
-  const ctitle=$('title'),ctext=$('text'),bar=$('bar'),prevB=$('prev'),nextB=$('next');
-  let shownText=-9;const N=BEATS.length,dotEls=[];
-  {let grp=null;BEATS.forEach((b,i)=>{
-    if(i===0||BEATS[i-1].sec!==b.sec){grp=document.createElement('div');grp.className='hw-grp';bar.appendChild(grp);}
-    const d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Step '+(i+1)+' of '+N+': '+SEC[b.sec][1]);d.innerHTML='<i></i>';
-    d.addEventListener('click',()=>jump(i));grp.appendChild(d);dotEls.push(d);});}
-  prevB.addEventListener('click',()=>jump(beat-1));nextB.addEventListener('click',()=>jump(beat+1));
+  const listEl=$('list');
+  let shownText=-9;const N=BEATS.length,dotEls=[],items=[];
+  SEC.forEach((sec,si)=>{
+    const it=document.createElement('div');it.className='hw-item';
+    const head=document.createElement('button');head.type='button';head.className='hw-ihead';head.textContent=sec[1];
+    const first=BEATS.findIndex(b=>b.sec===si);head.addEventListener('click',()=>{if(beat<0||BEATS[beat].sec!==si)jump(first);});
+    const body=document.createElement('div');body.className='hw-ibody';
+    const inn=document.createElement('div');inn.className='hw-iin';
+    const marks=document.createElement('div');marks.className='hw-marks';
+    BEATS.forEach((b,i)=>{if(b.sec!==si)return;
+      const d=document.createElement('button');d.type='button';d.tabIndex=-1;d.setAttribute('aria-label','Step '+(i+1)+' of '+N);d.innerHTML='<i></i>';
+      d.addEventListener('click',()=>jump(i));marks.appendChild(d);dotEls[i]=d;});
+    const text=document.createElement('p');text.className='hw-text';
+    inn.append(marks,text);body.appendChild(inn);it.append(head,body);listEl.appendChild(it);items.push({it,head,text});
+  });
   const reduce=reduceMotion();
-  const swap=(line,html)=>writeLine(line,html);
   function renderText(i){
-    if(i<0)i=0;if(i===shownText)return;shownText=i;
-    const b=BEATS[i],s=SEC[b.sec];
-    swap(ctitle,s[1]);swap(ctext,b.text);
-    prevB.disabled=i<=0;nextB.disabled=i>=N-1;setClock(0);
+    if(i<0)i=0;if(i===shownText)return;
+    const b=BEATS[i],was=shownText>=0?BEATS[shownText].sec:-1;shownText=i;
+    // the part's own list item opens (the others close); inside it the text is rewritten in place
+    items.forEach((x,si)=>{x.it.classList.toggle('open',si===b.sec);x.head.setAttribute('aria-expanded',si===b.sec);});
+    writeLine(items[b.sec].text,b.text,was===b.sec);
+    setClock(0);
     dotEls.forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('seen',j<i);});
     // how long this step stays before the next one comes by itself
     stepMs=1000*(b.cycle?5.2:Math.max(3.5,2+b.text.replace(/<[^>]+>/g,'').length/40));
@@ -575,41 +590,33 @@ import Section from '../Section.astro';
   const SITS=['Say hello and thank you','Say what you want','Say who you are','Where you’re from and where you are','Introduce someone','Say your age','Who lives at home','Phone calls','Kids, partners and pets','Dates and weekdays','Time and daily routine','Eating and drinking','Shopping and paying','Choosing clothes and things','Where things are','Coming and going','Free time','Talking about the weather','Studying Chinese','At school','Talking about work','Getting sick'];
   const LESSONS=[];PARTS.forEach((n,i)=>{for(let p=1;p<=n;p++)LESSONS.push([i+1,p]);});
   const TODAY=LESSONS.findIndex(l=>l[0]===13&&l[1]===2); // the lesson the steps before this one built
-  const NRING=4;
   const ringsEl=$('rings');let segs=[];
+  // An 8 by 8 grid without its corners, read as four square rings from the middle out: 4, 12, 20 and
+  // 24 places. The lessons fill them in order, each ring clockwise from its top-left; the two places
+  // left over at the end are drawn empty.
+  const SLOTS=[];for(let r=0;r<4;r++){const lo=3-r,hi=4+r,c=[];
+    for(let x=lo;x<=hi;x++)c.push([x,lo]);for(let y=lo+1;y<=hi;y++)c.push([hi,y]);
+    for(let x=hi-1;x>=lo;x--)c.push([x,hi]);for(let y=hi-1;y>lo;y--)c.push([lo,y]);
+    c.forEach(([x,y])=>{if(r===3&&(x===lo||x===hi)&&(y===lo||y===hi))return;SLOTS.push([x,y,r]);});}
   function buildRings(){
     const w=stage.clientWidth,h=stage.clientHeight,cx=Math.round(w/2),cy=Math.round((h-30)/2);
-    const R=Math.min(cx-6,cy-4),r0=R*.09,band=(R-r0)/NRING,GAP=4,SITGAP=9;
-    // the glyph is drawn at 24px when the ring is thick enough for it, 12px on a small board
-    const fs=band>=30?24:12;
+    const P=Math.min(40,Math.floor(Math.min(w-12,h-38)/8)),T=P-4,fs=T>=28?24:12;
     const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
     svg.setAttribute('width',w);svg.setAttribute('height',h);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);segs=[];
-    const pt=(r,a)=>(cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2);
-    // how many lessons on each ring: in proportion to its length
-    const mids=[...Array(NRING)].map((_,i)=>r0+(i+.5)*band),tot=mids.reduce((a,b)=>a+b,0);
-    const counts=mids.map(m=>Math.floor(LESSONS.length*m/tot));
-    for(let i=NRING-1,left=LESSONS.length-counts.reduce((a,b)=>a+b,0);left>0;i=(i+NRING-1)%NRING,left--)counts[i]++;
-    let li=0;
-    counts.forEach((n,ri)=>{
-      const r1=r0+ri*band+GAP/2,r2=r0+(ri+1)*band-GAP/2,span=2*Math.PI/n,rm=(r1+r2)/2;
-      for(let k=0;k<n;k++,li++){
-        const [sn,part]=LESSONS[li],idx=li;
-        // a wider gap where one situation ends and the next begins
-        const gb=part===1?SITGAP:GAP,ga=part===PARTS[sn-1]?SITGAP:GAP;
-        const a=-Math.PI/2+ri*.42+k*span,b=a+span,am=(a+b)/2;
-        const a1o=a+gb/2/r2,a2o=b-ga/2/r2,a1i=a+gb/2/r1,a2i=b-ga/2/r1;
-        const el=document.createElementNS(NS,'g'),path=document.createElementNS(NS,'path'),tx=document.createElementNS(NS,'text');
-        path.setAttribute('d',`M${pt(r2,a1o)}A${r2} ${r2} 0 0 1 ${pt(r2,a2o)}L${pt(r1,a2i)}A${r1} ${r1} 0 0 0 ${pt(r1,a1i)}Z`);
-        const ux=Math.cos(am),uy=Math.sin(am),x=cx+rm*ux,y=cy+rm*uy,st=el.style;
-        // Zpix draws left of and below the centre of its box: whole pixels, nudged like the tiles
-        tx.setAttribute('x',Math.round(x)+fs/12);tx.setAttribute('y',Math.round(y)+Math.round(fs*.36));tx.setAttribute('font-size',fs);tx.textContent=HZ58[idx];
-        el.setAttribute('class','hw-sg'+(idx===TODAY?' today':''));
-        st.setProperty('--ux',ux.toFixed(3));st.setProperty('--uy',uy.toFixed(3));
-        st.setProperty('--d',(ri*70+k*9)+'ms');st.setProperty('--ft',(2.6+((k*7+ri*3)%5)*.5)+'s');st.setProperty('--fd',-((k*13+ri*5)%9)*.4+'s');
-        const sg={el,x,y,ux,uy,sn,part,st:idx===TODAY?'Today’s lesson':idx<TODAY?'Learned':'Still ahead'};
-        el.addEventListener('pointerenter',e=>ringHover(sg,e));el.addEventListener('pointerdown',e=>ringHover(sg,e));
-        el.append(path,tx);svg.appendChild(el);segs.push(sg);
-      }
+    SLOTS.forEach(([gx,gy,ri],idx)=>{
+      const x=cx+(gx-3.5)*P,y=cy+(gy-3.5)*P,rect=document.createElementNS(NS,'rect');
+      rect.setAttribute('x',x-T/2);rect.setAttribute('y',y-T/2);rect.setAttribute('width',T);rect.setAttribute('height',T);
+      if(idx>=LESSONS.length){rect.setAttribute('class','hw-ghost');rect.setAttribute('x',x-T/2+.5);rect.setAttribute('y',y-T/2+.5);rect.setAttribute('width',T-1);rect.setAttribute('height',T-1);svg.appendChild(rect);return;}
+      const [sn,part]=LESSONS[idx],el=document.createElementNS(NS,'g'),tx=document.createElementNS(NS,'text');
+      const d=Math.hypot(x-cx,y-cy)||1,ux=(x-cx)/d,uy=(y-cy)/d,st=el.style;
+      // Zpix draws left of and below the centre of its box: whole pixels, nudged like the tiles
+      tx.setAttribute('x',x+fs/12);tx.setAttribute('y',y+Math.round(fs*.36));tx.setAttribute('font-size',fs);tx.textContent=HZ58[idx];
+      el.setAttribute('class','hw-sg'+(idx===TODAY?' today':''));
+      st.setProperty('--ux',ux.toFixed(3));st.setProperty('--uy',uy.toFixed(3));
+      st.setProperty('--d',(ri*90+(idx%7)*12)+'ms');st.setProperty('--ft',(2.6+((idx*7+ri*3)%5)*.5)+'s');st.setProperty('--fd',-((idx*13+ri*5)%9)*.4+'s');
+      const sg={el,x,y,ux,uy,sn,part,st:idx===TODAY?'Today’s lesson':idx<TODAY?'Learned':'Still ahead'};
+      el.addEventListener('pointerenter',e=>ringHover(sg,e));el.addEventListener('pointerdown',e=>ringHover(sg,e));
+      el.append(rect,tx);svg.appendChild(el);segs.push(sg);
     });
     ringsEl.replaceChildren(svg);
   }
@@ -618,7 +625,7 @@ import Section from '../Section.astro';
   let hotSg=null;
   function ringPush(e){
     const r=ringsEl.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
-    for(const g of segs){const d=Math.hypot(g.x-px,g.y-py),f=Math.max(0,1-d/90),p=g===hotSg?8:Math.max(hotSg&&g.sn===hotSg.sn?4:0,Math.round(7*f*f));
+    for(const g of segs){const d=Math.hypot(g.x-px,g.y-py),f=Math.max(0,1-d/90),p=g===hotSg?6:Math.max(hotSg&&g.sn===hotSg.sn?3:0,Math.round(6*f*f));
       g.el.style.transform=p>.05?`translate(${Math.round(g.ux*p)}px,${Math.round(g.uy*p)}px)`:'';}
   }
   function ringHover(g,e){
