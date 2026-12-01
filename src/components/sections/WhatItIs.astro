@@ -41,12 +41,12 @@ import Section from '../Section.astro';
     background: var(--accent);
     color: #0e0e0e;
   }
-  /* The belt reaches past the column on both sides (up to 120 px, never under the side nav). There is
+  /* The belt reaches past the column on both sides (up to 160 px, never under the side nav). There is
      no fade: tiles flip in on the left and flip out on the right, each row at its own point, and that
      point wanders a little, so both ends are ragged. The board is at least 680 px wide; on a narrow
      screen it is cropped evenly on both sides, so the sorting in the middle stays in view. */
   .crop {
-    --ext: clamp(0px, (100vw - 100%) / 2 - 330px, 120px);
+    --ext: clamp(0px, (100vw - 100%) / 2 - 306px, 160px);
     width: calc(100% + 2 * var(--ext));
     margin-left: calc(-1 * var(--ext));
     overflow: hidden;
@@ -54,7 +54,7 @@ import Section from '../Section.astro';
   @media (max-width: 1180px) {
     /* no side nav here: the belt can use the margins */
     .crop {
-      --ext: clamp(0px, (100vw - 100%) / 2 - 16px, 120px);
+      --ext: clamp(0px, (100vw - 100%) / 2 - 16px, 160px);
     }
   }
   /* phones: edge to edge, so tiles appear right at one edge of the screen and leave at the other */
