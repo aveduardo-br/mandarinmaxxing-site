@@ -5,9 +5,8 @@
 // as a circle). Everything sits in the page's column: the step's text on the left, the board on the
 // right (text above the board on phones).
 // Nothing here follows the scroll. The steps play by themselves while the section is on screen (the
-// current segment of the progress line fills up, then the next step comes), wait while the pointer
-// is over the board, and can be moved by hand: the two arrows next to the step's name, a click
-// on a segment of the line, or the left and right keys.
+// next arrow fills with orange, then the next step comes), wait while the pointer is over the board,
+// and can be moved by hand: the two arrows above the step's name, or the left and right keys.
 // The tiles here are built by this file's own script (two states: orange or off), not by tiles.ts,
 // but they flip with the same timing. Every hanzi must be in public/fonts/zpix-site.woff
 // (scripts/subset-zpix.py).
@@ -20,15 +19,15 @@ import Section from '../Section.astro';
   </p>
 
   <div class="hw" data-how>
-    <div class="hw-bar" data-hw="bar"></div>
     <div class="hw-wrap" data-hw="wrap">
       <div class="hw-panel">
         <div class="hw-nav">
           <button type="button" data-hw="prev" aria-label="Previous step">
             <svg width="14" height="12" viewBox="0 0 14 12" fill="none" aria-hidden="true"><path d="M13 6H1M5.5 1.5 1 6l4.5 4.5" stroke="currentColor" stroke-width="1.5"></path></svg>
           </button>
-          <button type="button" data-hw="next" aria-label="Next step">
-            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" aria-hidden="true"><path d="M1 6h12M8.5 1.5 13 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5"></path></svg>
+          <button type="button" class="hw-next" data-hw="next" aria-label="Next step">
+            <svg width="26" height="12" viewBox="0 0 26 12" fill="none" aria-hidden="true"><path d="M1 6h24M20.5 1.5 25 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5"></path></svg>
+            <svg class="hw-fill" data-hw="fill" width="26" height="12" viewBox="0 0 26 12" fill="none" aria-hidden="true"><path d="M1 6h24M20.5 1.5 25 6l-4.5 4.5" stroke="currentColor" stroke-width="1.5"></path></svg>
           </button>
         </div>
         <h3 class="hw-title" data-hw="title"></h3>
@@ -45,77 +44,6 @@ import Section from '../Section.astro';
 
 <style is:global>
   /* global: most of the board is built in JS. Everything is under .hw / .hw-hov. */
-  .hw {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 8px;
-  }
-  /* progress: one segment per step, grouped by part. The current one fills while its step plays. */
-  .hw-bar {
-    display: flex;
-    gap: 10px;
-  }
-  .hw-grp {
-    display: flex;
-    gap: 3px;
-    flex: 1 1 0;
-  }
-  .hw-bar button {
-    flex: 1 1 0;
-    height: 20px;
-    border: 0;
-    padding: 0;
-    background: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-  }
-  .hw-bar button i {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 2px;
-    background: #242424;
-    transition: background-color 0.3s ease;
-  }
-  .hw-bar button:hover i {
-    background: #3a3a3a;
-  }
-  /* lit up to the current step, dark after it, whatever was visited before */
-  .hw-bar button.seen i,
-  .hw-bar button.on i {
-    background: #5c5c5c;
-  }
-  .hw-bar button.on i::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--accent);
-    transform-origin: 0 50%;
-  }
-  /* --hw-dur is set per step by the script; the fill only runs while the section is on screen
-     (.live) and the pointer is not over the board (.hold) */
-  .hw.auto .hw-bar button.on:not(.last) i::after {
-    animation: hw-fill var(--hw-dur, 6s) linear both paused;
-  }
-  .hw.auto.live:not(.hold) .hw-bar button.on i::after {
-    animation-play-state: running;
-  }
-  @keyframes hw-fill {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-  .hw-bar button:focus-visible,
-  .hw-nav button:focus-visible {
-    outline: 1px solid var(--text);
-    outline-offset: 2px;
-  }
-
   .hw-wrap {
     position: relative;
     display: flex;
@@ -159,6 +87,39 @@ import Section from '../Section.astro';
   }
   .hw-nav button:hover {
     color: var(--text);
+  }
+  /* The next arrow is also the clock: an orange copy of it is uncovered from left to right while the
+     step plays, and when it is all orange the next step comes. --hw-dur is set per step by the
+     script; it only runs while the section is on screen (.live) and the pointer is not over the
+     board (.hold). */
+  .hw-nav .hw-next {
+    position: relative;
+    width: 40px;
+  }
+  .hw-fill {
+    position: absolute;
+    left: 7px;
+    top: 6px;
+    color: var(--accent);
+    clip-path: inset(-2px 100% -2px 0);
+  }
+  .hw.auto .hw-next:not(:disabled) .hw-fill {
+    animation: hw-fill var(--hw-dur, 5s) linear both paused;
+  }
+  .hw.auto.live:not(.hold) .hw-next .hw-fill {
+    animation-play-state: running;
+  }
+  @keyframes hw-fill {
+    from {
+      clip-path: inset(-2px 100% -2px 0);
+    }
+    to {
+      clip-path: inset(-2px 0 -2px 0);
+    }
+  }
+  .hw-nav button:focus-visible {
+    outline: 1px solid var(--text);
+    outline-offset: 2px;
   }
   .hw-nav button:disabled {
     opacity: 0.3;
@@ -275,6 +236,10 @@ import Section from '../Section.astro';
   .hw-face .g {
     display: block;
     transform: translate(calc(var(--n, 1px) * 2), calc(var(--n, 1px) * -1));
+  }
+  /* 12px glyphs (the circle): whole pixels only */
+  .hw-face.small .g {
+    transform: translate(1px, 0);
   }
   .hw-t.hot .hw-face:not(.gap) {
     background: var(--accent) !important;
@@ -479,13 +444,8 @@ import Section from '../Section.astro';
 
   // stepper (left panel)
   const root=document.querySelector('[data-how]');const $=n=>root.querySelector('[data-hw='+n+']');
-  const ctitle=$('title'),ctext=$('text'),bar=$('bar'),prevB=$('prev'),nextB=$('next');
-  let seen=-1,shownText=-9;const N=BEATS.length,dotEls=[];
-  {let grp=null;BEATS.forEach((b,i)=>{
-    if(i===0||BEATS[i-1].sec!==b.sec){grp=document.createElement('div');grp.className='hw-grp';grp.style.flexGrow=BEATS.filter(x=>x.sec===b.sec).length;bar.appendChild(grp);}
-    const d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Step '+(i+1)+' of '+N+': '+SEC[b.sec][1]);d.innerHTML='<i></i>';
-    if(i===N-1)d.classList.add('last');
-    d.addEventListener('click',()=>jump(i));grp.appendChild(d);dotEls.push(d);});}
+  const ctitle=$('title'),ctext=$('text'),prevB=$('prev'),nextB=$('next'),fill=$('fill');
+  let shownText=-9;const N=BEATS.length;
   prevB.addEventListener('click',()=>jump(beat-1));nextB.addEventListener('click',()=>jump(beat+1));
   const reduce=reduceMotion();
   const swap=(line,html)=>writeLine(line,html);
@@ -493,16 +453,16 @@ import Section from '../Section.astro';
     if(i<0)i=0;if(i===shownText)return;shownText=i;
     const b=BEATS[i],s=SEC[b.sec];
     swap(ctitle,s[1]);swap(ctext,b.text);
-    seen=Math.max(seen,i);
-    dotEls.forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('seen',j<i);});
-    prevB.disabled=i<=0;nextB.disabled=i>=N-1;
+    prevB.disabled=i<=0;nextB.disabled=i>=N-1;restartClock();
     // how long this step stays before the next one comes by itself
     root.style.setProperty('--hw-dur',(b.cycle?5.2:b.zoom?0:Math.max(3.5,2+b.text.replace(/<[^>]+>/g,'').length/40))+'s');
   }
-  // The steps play by themselves: when the current segment of the line is full, the next step comes.
+  // The steps play by themselves: when the next arrow is all orange, the next step comes.
   // The fill is a CSS animation, so holding it (pointer over the section, section off screen) is one class.
   function jump(i){i=Math.max(0,Math.min(N-1,i));if(i!==beat)go(i);}
-  bar.addEventListener('animationend',e=>{if(e.animationName==='hw-fill'&&beat>=0&&beat<N-1)go(beat+1);});
+  fill.addEventListener('animationend',e=>{if(e.animationName==='hw-fill'&&beat>=0&&beat<N-1)go(beat+1);});
+  // the clock starts again with every step
+  function restartClock(){fill.style.animation='none';void fill.getBoundingClientRect();fill.style.animation='';}
 
   // board
   const board=$('board'),tagsEl=$('tags'),stage=$('stage'),gridbg=$('grid'),zcap=$('zcap');
@@ -539,8 +499,17 @@ import Section from '../Section.astro';
     return out;
   }
   const stateFor=i=>i<0?INTRO:(BEATS[i].zoom?discState():STATES[i]);
+  // The circle is first reached by scaling the board down (smooth), then drawn for real at that size
+  // (zl): a pixel font scaled by the browser comes out blurred, at its own size it is sharp.
+  let zl=false,zlT=0;
+  function setZoomLayout(on,z){
+    zl=on;board.style.transition='none';
+    for(const k in tiles)place(tiles[k]);
+    board.style.transform=on?'none':`scale(${z})`;
+    void board.offsetWidth;board.style.transition='';
+  }
   function applyCam(){
-    board.style.transform=`translate(${cam[0]*cell}px,${cam[1]*cell}px) scale(${zoom})`;
+    board.style.transform=zl?'none':`translate(${cam[0]*cell}px,${cam[1]*cell}px) scale(${zoom})`;
     const bl=(stage.clientWidth-X1*cell)/2,bt=(stage.clientHeight-(Y1-Y0)*cell)/2;
     gridbg.style.backgroundSize=(cell/2)+'px '+(cell/2)+'px';
     gridbg.style.backgroundPosition=`${Math.round(bl)}px ${Math.round(bt)}px`;
@@ -556,7 +525,12 @@ import Section from '../Section.astro';
     applyCam();
     if(beat>=0)showTags(beat,true);
   }
-  function place(t){const s=t.el.style;s.left=t.x*cell+'px';s.top=(t.y-Y0)*cell+'px';s.width=s.height=cell+'px';const fs=cell>=42?36:24;s.fontSize=fs+'px';t.face.style.setProperty('--n',(fs/24)+'px');}
+  function place(t){
+    const s=t.el.style,W=X1*cell,H=(Y1-Y0)*cell,z=zl?zoomOut():1,fs=(cell>=42?36:24)*z;
+    // zl: where the scaled board had it, about the board's centre
+    s.left=Math.round(W/2+(t.x*cell-W/2)*z)+'px';s.top=Math.round(H/2+((t.y-Y0)*cell-H/2)*z)+'px';s.width=s.height=cell*z+'px';s.fontSize=fs+'px';
+    t.face.style.setProperty('--n',(fs/24)+'px');t.face.classList.toggle('small',zl);
+  }
   function getTile(k){
     if(tiles[k])return tiles[k];
     const [x,y]=k.split(',').map(Number);const el=document.createElement('div');el.className='hw-t';const face=document.createElement('div');face.className='hw-face';el.appendChild(face);
@@ -603,7 +577,9 @@ import Section from '../Section.astro';
     cam=zo?[0,0]:camFor(i);
     // coming back from the circle: its tiles go first, all at once, and only then the board grows back
     const leaving=!zo&&prev>=0&&!!BEATS[prev].zoom;
-    clearTimeout(camT);if(leaving)camT=setTimeout(applyCam,DUR+30);else applyCam();
+    clearTimeout(camT);clearTimeout(zlT);
+    if(leaving)camT=setTimeout(()=>{if(zl)setZoomLayout(false,zoomOut());applyCam();},DUR+30);else applyCam();
+    if(zo&&!zl)zlT=setTimeout(()=>{if(beat===i)setZoomLayout(true);},560);
     if(zo)zcap.style.top=`calc(50% + ${Math.round(discR*cell*zoom+10)}px)`;
     const bigK=i>=0?BEATS[i].big:null;for(const k in tiles)tiles[k].el.classList.toggle('big',k===bigK);if(bigK)getTile(bigK).el.classList.add('big');
     hoverOff();
