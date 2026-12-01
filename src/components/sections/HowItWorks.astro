@@ -13,8 +13,8 @@
 // step begins: it and its part's name are lit, the rest is dim, and the board shows
 // that step. Nothing plays by itself except the word swapping in the "swap the word" step.
 // The tiles here are built by this file's own script (two states: orange or off), not by tiles.ts,
-// but they flip with the same timing. Every hanzi must be in public/fonts/zpix-site.woff
-// (scripts/subset-zpix.py).
+// but they flip with the same timing. A hanzi that is not in public/fonts/hanzi-site.woff2
+// (scripts/subset-hanzi.py) falls back to the system's font.
 import Section from '../Section.astro';
 ---
 
@@ -220,7 +220,7 @@ import Section from '../Section.astro';
     transition: fill 0.2s ease;
   }
   .hw-sg text {
-    font-family: 'Zpix', var(--f-display);
+    font-family: var(--f-tile);
     font-weight: 500;
     fill: #8a8a8a;
     text-anchor: middle;
@@ -280,7 +280,7 @@ import Section from '../Section.astro';
     align-items: center;
     justify-content: center;
     line-height: 1;
-    font-family: 'Zpix', var(--f-display);
+    font-family: var(--f-tile);
     font-weight: 500;
     transform: scaleY(0);
     will-change: transform;
@@ -294,10 +294,8 @@ import Section from '../Section.astro';
   .hw-face.gap {
     background: repeating-linear-gradient(135deg, #1e1e1e 0, #1e1e1e 6px, #2e2e2e 6px, #2e2e2e 7px) !important;
   }
-  /* Zpix draws left of and below the centre of its box */
   .hw-face .g {
     display: block;
-    transform: translate(calc(var(--n, 1px) * 2), calc(var(--n, 1px) * -1));
   }
   .hw-t.hot .hw-face:not(.gap) {
     background: var(--accent) !important;
@@ -600,8 +598,8 @@ import Section from '../Section.astro';
     const w=stage.clientWidth,h=stage.clientHeight,cx=Math.round(w/2),cy=Math.round((h-30)/2)-4;
     // a little past the board's own box on every side
     const R=Math.min(cx+8,cy+10),r0=R*.09,band=(R-r0)/NRING,GAP=4,SITGAP=9;
-    // the glyph is drawn at 24px when the ring is thick enough for it, 12px on a small board
-    const fs=band>=30?24:12;
+    // the glyph is 20px when the ring is thick enough for it, 13px on a small board
+    const fs=band>=30?20:13;
     const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
     svg.setAttribute('width',w);svg.setAttribute('height',h);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);segs=[];
     const pt=(r,a)=>(cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2);
@@ -621,8 +619,7 @@ import Section from '../Section.astro';
         const el=document.createElementNS(NS,'g'),path=document.createElementNS(NS,'path'),tx=document.createElementNS(NS,'text');
         path.setAttribute('d',`M${pt(r2,a1o)}A${r2} ${r2} 0 0 1 ${pt(r2,a2o)}L${pt(r1,a2i)}A${r1} ${r1} 0 0 0 ${pt(r1,a1i)}Z`);
         const ux=Math.cos(am),uy=Math.sin(am),x=cx+rm*ux,y=cy+rm*uy,st=el.style;
-        // Zpix draws left of and below the centre of its box: whole pixels, nudged like the tiles
-        tx.setAttribute('x',Math.round(x)+fs/12);tx.setAttribute('y',Math.round(y)+Math.round(fs*.36));tx.setAttribute('font-size',fs);tx.textContent=HZ58[idx];
+        tx.setAttribute('x',x.toFixed(1));tx.setAttribute('y',y.toFixed(1));tx.setAttribute('dominant-baseline','central');tx.setAttribute('font-size',fs);tx.textContent=HZ58[idx];
         el.setAttribute('class','hw-sg');
         st.setProperty('--ux',ux.toFixed(3));st.setProperty('--uy',uy.toFixed(3));
         st.setProperty('--d',(ri*70+k*9)+'ms');st.setProperty('--ft',(2.6+((k*7+ri*3)%5)*.5)+'s');st.setProperty('--fd',-((k*13+ri*5)%9)*.4+'s');
@@ -673,7 +670,7 @@ import Section from '../Section.astro';
     applyCam();buildRings();
     if(beat>=0)showTags(beat,true);
   }
-  function place(t){const s=t.el.style;s.left=t.x*cell+'px';s.top=(t.y-Y0)*cell+'px';s.width=s.height=cell+'px';const fs=cell>=42?36:24;s.fontSize=fs+'px';t.face.style.setProperty('--n',(fs/24)+'px');}
+  function place(t){const s=t.el.style;s.left=t.x*cell+'px';s.top=(t.y-Y0)*cell+'px';s.width=s.height=cell+'px';s.fontSize=Math.round(cell*.6)+'px';}
   function getTile(k){
     if(tiles[k])return tiles[k];
     const [x,y]=k.split(',').map(Number);const el=document.createElement('div');el.className='hw-t';const face=document.createElement('div');face.className='hw-face';el.appendChild(face);

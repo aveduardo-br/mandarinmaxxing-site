@@ -1,11 +1,11 @@
 @import './tokens.css';
 
-/* Zpix pixel font: only for the Chunks columns' neighbour chunks (crisp at multiples of 12px).
-   zpix-site.woff is a subset with only the characters the site uses: regenerate it with
-   scripts/subset-zpix.py whenever the hanzi set in Zpix changes. */
+/* The hanzi of the tiles: Noto Sans SC Medium (OFL, public/fonts/NotoSansSC-OFL.txt), a subset with only
+   the characters the tiles show. Regenerate it with scripts/subset-hanzi.py when a new hanzi goes on a
+   tile; a character it lacks falls back to the system's Chinese sans (see --f-tile in tokens.css). */
 @font-face {
-  font-family: 'Zpix';
-  src: url('/fonts/zpix-site.woff') format('woff');
+  font-family: 'MM Hanzi';
+  src: url('/fonts/hanzi-site.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -199,18 +199,15 @@ p {
   position: absolute;
 }
 .tile > span {
-  /* 18 px glyph, centred in the 28 px tile (the same centring as the side nav): Zpix draws from the
-     left of its box with a gap on the right (2/24 of the size), and hanzi and digits share their
-     vertical centre at 13/24 of the size. A box wider than the tile lets the wide hanzi centre too. */
+  /* 17 px glyph in the middle of the 28 px tile; a box wider than the tile keeps a wide glyph centred */
   position: absolute;
   left: -10px;
   right: -10px;
-  padding-left: 3px;
+  top: 0;
   text-align: center;
-  top: 4px; /* 14 − 18 × 13/24, rounded */
-  font-family: 'Zpix', var(--f-display);
-  font-size: 18px;
-  line-height: 18px;
+  font-family: var(--f-tile);
+  font-size: 17px;
+  line-height: 28px;
   font-weight: 500;
   color: #161616;
 }

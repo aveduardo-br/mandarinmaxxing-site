@@ -162,11 +162,9 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
     font-weight: 600;
     color: var(--text);
   }
-  /* hanzi sit like on every other tile: 3/28 from the left, 1/28 from the top */
+  /* hanzi: the tiles' font, centred like the letters */
   .mx-row :global(.mxt.han > span) {
-    right: auto;
-    text-align: left;
-    font-family: 'Zpix', var(--f-display);
+    font-family: var(--f-tile);
     font-weight: 500;
     color: #161616;
   }
@@ -526,8 +524,8 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
   function mxFont(m: M) {
     const s = m.span.style;
     if (m.isHan) {
-      const fs = (MXS * 24) / 28;
-      Object.assign(s, { fontSize: `${fs}px`, lineHeight: `${fs}px`, left: `${(MXS * 3) / 28}px`, top: `${MXS / 28}px` });
+      // a hanzi sits in the middle of the tile, like the letters
+      Object.assign(s, { fontSize: `${MXS * 0.6}px`, lineHeight: `${MXS}px`, left: '0', top: '0' });
     } else Object.assign(s, { fontSize: `${MXS * 0.62}px`, lineHeight: `${MXS}px`, left: '0', top: '0' });
   }
   function mxFlip(m: M, han: boolean, delay = 0, sound = false) {
@@ -753,7 +751,8 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.textBaseline = 'top';
-      ctx.font = '500 24px Zpix, sans-serif';
+      ctx.font = '500 20px "MM Hanzi", "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
       const s = (ts / 28) * dpr;
       for (const p of parts) {
         // opaque while rising, fading out over the last part of the way
@@ -765,7 +764,7 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
         ctx.fillStyle = p.bg;
         ctx.fillRect(-14, -14, 28.4, 28.4);
         ctx.fillStyle = '#161616';
-        ctx.fillText(p.ch, -11, -13);
+        ctx.fillText(p.ch, 0, -9);
       }
       ctx.globalAlpha = 1;
     }
@@ -829,7 +828,7 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
       }
       requestAnimationFrame(frame);
     }
-    // the canvas draws text in Zpix: wait for the font so the first frames are not in a fallback
-    document.fonts.load('500 24px Zpix', '你').finally(() => requestAnimationFrame(frame));
+    // the canvas draws the hanzi in the tiles' font: wait for the font so the first frames are not in a fallback
+    document.fonts.load('500 20px "MM Hanzi"', '你').finally(() => requestAnimationFrame(frame));
   }
 </script>

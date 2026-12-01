@@ -555,21 +555,21 @@ const stripData = levelData[0].topics.map((t) => t.strip);
   .pt.on {
     background: var(--accent-light);
   }
-  /* Zpix glyphs sit at the left of their box with a 4/24 gap on the right: centred box, pushed right */
+  /* 13 px glyph in the middle of the 20 px tile */
   .pt > span {
     position: absolute;
     left: -10px;
     right: -10px;
-    padding-left: 3px;
-    top: 0.5px;
+    top: 0;
     text-align: center;
-    font-family: 'Zpix', var(--f-display);
-    font-size: 18px;
-    line-height: 18px;
+    font-family: var(--f-tile);
+    font-size: 13px;
+    line-height: 20px;
     font-weight: 500;
     color: #8a8a8a;
     white-space: pre;
   }
+
   .pt.on > span {
     color: #161616;
   }
