@@ -1,12 +1,16 @@
 ---
 // Footer.
-// Left: what the page offers again, as links. Right: 中文 in tiles with MAXXING under it
-// (ZhongwenTiles.astro), above the links on narrower screens; on phones it is in the hero instead.
+// There is no line above it. Behind everything a fine grid of small dim hanzi (no tiles) keeps
+// changing a glyph here and there; its top is ragged, columns ending at different heights, with a few
+// stray glyphs above, and now and then the top glyph of a column drifts up and fades. On the right,
+// some cells of the same grid are filled in as tiles: together they draw 中文 (data/zhongwen-grid.ts),
+// with MAXXING under it. Those are the only squares. Left: what the page offers again, as links.
+// Narrower screens put the drawing above the links; phones have no drawing here (it is in the hero).
 import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKILL_LICENSE } from '../data/site';
-import ZhongwenTiles from './ZhongwenTiles.astro';
 ---
 
 <footer class="footer">
+  <canvas class="fgrid" data-fgrid aria-hidden="true"></canvas>
   <div class="info">
     <div class="head">
       <p class="name">mandarinmaxxing</p>
@@ -47,7 +51,8 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
       </p>
     </div>
   </div>
-  <div class="footer-zw"><ZhongwenTiles /></div>
+  <!-- the place the drawing takes in the grid: the script fills these cells -->
+  <div class="footer-zw" data-fzw role="img" aria-label="中文 (Chinese) drawn in tiles, with MAXXING under it"></div>
 </footer>
 
 <script>
@@ -64,6 +69,189 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
     addEventListener('resize', check);
     check();
   }
+
+  // ---------- the grid of hanzi ----------
+  import { ORANGE, MUTED_HERO, reduceMotion } from '../scripts/tiles';
+  import { ZW_GRID } from '../data/zhongwen-grid';
+  import { ZW_CHARS } from '../data/zhongwen';
+  {
+    const canvas = footer.querySelector<HTMLCanvasElement>('[data-fgrid]')!;
+    const box = footer.querySelector<HTMLElement>('[data-fzw]')!;
+    const ctx = canvas.getContext('2d')!;
+    const chars = [...ZW_CHARS];
+    const pick = () => chars[(Math.random() * chars.length) | 0];
+    const rnd = (n: number) => (Math.random() * n) | 0;
+    let ci = 0;
+    const colour = () => (Math.random() < 0.14 ? ORANGE : MUTED_HERO[ci++ % MUTED_HERO.length]);
+    const TOP = 8; // rows above the footer that the ragged top can reach into
+    const DIM = 'rgba(242,242,242,0.1)';
+    const FAINT = 'rgba(242,242,242,0.06)';
+    const MX = [...'MAXXING'];
+
+    let P = 14, cols = 0, rows = 0, ox = 0, dpr = 1;
+    let glyph: string[] = [];
+    let edge: number[] = []; // per column: the first row that has a glyph
+    let stray = new Set<number>(); // loose glyphs above a column's top
+    let logo = new Map<number, string>(); // cell -> tile colour
+    let under = new Set<number>(); // cells covered by MAXXING's tiles
+    let mx: { x: number; y: number; s: number; ch: string }[] = [];
+    const hot = new Map<number, number>(); // cell -> until when it is orange (pointer)
+    const idx = (c: number, r: number) => r * cols + c;
+
+    function layout() {
+      // the cell: as big as lets the drawing (46 cells wide) sit beside the links without leaving the
+      // screen, between 10 and 14 px; under 1280 the drawing is above the links
+      const narrow = innerWidth < 1280;
+      const padL = parseFloat(getComputedStyle(footer).paddingLeft);
+      P = narrow ? 12 : Math.max(10, Math.min(14, Math.floor((footer.clientWidth - padL - 610 - 48 - 32) / ZW_GRID[0].length)));
+      footer.style.setProperty('--pitch', `${P}px`);
+      footer.style.setProperty('--rise', `${TOP * P}px`);
+      const W = footer.clientWidth, H = footer.clientHeight + TOP * P;
+      dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      cols = Math.ceil(W / P) + 1;
+      rows = Math.ceil(H / P);
+      ox = Math.round((W - cols * P) / 2);
+      glyph = Array.from({ length: cols * rows }, pick);
+      // the top: each column ends a little higher or lower than its neighbour, with a few long ones
+      edge = [];
+      let e = 4;
+      for (let c = 0; c < cols; c++) {
+        e = Math.max(2, Math.min(TOP - 1, e + rnd(5) - 2));
+        edge.push(Math.random() < 0.08 ? Math.max(0, e - 2 - rnd(3)) : e);
+      }
+      stray = new Set();
+      for (let c = 0; c < cols; c++) for (let r = Math.max(0, edge[c] - 4); r < edge[c] - 1; r++) if (Math.random() < 0.1) stray.add(idx(c, r));
+      // the drawing: the cells its place covers, snapped to the grid
+      logo = new Map();
+      under = new Set();
+      mx = [];
+      if (box.offsetWidth) {
+        const b = box.getBoundingClientRect(), k = canvas.getBoundingClientRect();
+        const c0 = Math.round((b.left - k.left - ox) / P), r0 = Math.round((b.top - k.top) / P);
+        ZW_GRID.forEach((row, r) => [...row].forEach((px, c) => px === '#' && logo.set(idx(c0 + c, r0 + r), colour())));
+        // MAXXING: seven black tiles of 2 by 2 cells, with a cell between them, centred under the drawing
+        const mc0 = c0 + Math.round((ZW_GRID[0].length - (7 * 3 - 1)) / 2), mr0 = r0 + ZW_GRID.length + 3;
+        MX.forEach((ch, i) => {
+          const c = mc0 + i * 3;
+          mx.push({ x: ox + c * P, y: mr0 * P, s: 2 * P, ch });
+          for (const [dc, dr] of [[0, 0], [1, 0], [0, 1], [1, 1]]) under.add(idx(c + dc, mr0 + dr));
+        });
+      }
+      drawAll();
+    }
+
+    function setFont() {
+      ctx.font = `500 ${P - 4}px "MM Hanzi", "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+    }
+    function drawCell(c: number, r: number) {
+      if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+      const i = idx(c, r), x = ox + c * P, y = r * P;
+      if (under.has(i)) return;
+      ctx.clearRect(x, y, P, P);
+      const bg = logo.get(i);
+      if (bg) {
+        ctx.fillStyle = hot.has(i) ? ORANGE : bg;
+        ctx.fillRect(x + 0.5, y + 0.5, P - 1, P - 1);
+        ctx.fillStyle = '#161616';
+      } else if (r >= edge[c]) ctx.fillStyle = DIM;
+      else if (stray.has(i)) ctx.fillStyle = FAINT;
+      else return;
+      ctx.fillText(glyph[i], x + P / 2, y + P / 2 + 0.5);
+    }
+    function drawMx() {
+      for (const m of mx) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(m.x + 0.5, m.y + 0.5, m.s - 1, m.s - 1);
+        ctx.fillStyle = '#f2f2f2';
+        ctx.font = `600 ${Math.round(m.s * 0.5)}px Geist, system-ui, sans-serif`;
+        ctx.fillText(m.ch, m.x + m.s / 2, m.y + m.s / 2 + 1);
+      }
+      setFont();
+    }
+    function drawAll() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      setFont();
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) drawCell(c, r);
+      drawMx();
+    }
+
+    // ---- it never sits still: glyphs change, the top moves, a glyph drifts up now and then ----
+    type Riser = { c: number; r: number; ch: string; t0: number };
+    let risers: Riser[] = [];
+    let raf = 0;
+    const columnTop = (c: number) => { for (let r = 0; r <= TOP; r++) drawCell(c, r); };
+    function frame(now: number) {
+      raf = 0;
+      risers = risers.filter((p) => {
+        const t = (now - p.t0) / 900;
+        columnTop(p.c);
+        if (t >= 1) return false;
+        ctx.fillStyle = `rgba(242,242,242,${(0.11 * (1 - t)).toFixed(3)})`;
+        ctx.fillText(p.ch, ox + p.c * P + P / 2, (p.r - t * 2.5) * P + P / 2 + 0.5);
+        return true;
+      });
+      if (risers.length) raf = requestAnimationFrame(frame);
+    }
+    let n = 0;
+    function tick() {
+      const now = performance.now();
+      for (const [i, until] of hot) if (until < now) { hot.delete(i); drawCell(i % cols, (i / cols) | 0); }
+      for (let k = 0; k < 14; k++) {
+        const c = rnd(cols), r = rnd(rows), i = idx(c, r);
+        glyph[i] = pick();
+        if (logo.has(i) && Math.random() < 0.25) logo.set(i, colour());
+        drawCell(c, r);
+      }
+      n++;
+      if (n % 3 === 0) { // a column's top moves a row
+        const c = rnd(cols);
+        edge[c] = Math.max(1, Math.min(TOP - 1, edge[c] + (Math.random() < 0.5 ? 1 : -1)));
+        columnTop(c);
+      }
+      if (n % 7 === 0) { // the top glyph of a column lets go: it drifts up and fades, the column ends lower
+        const c = rnd(cols), r = edge[c];
+        if (r < TOP - 1 && !logo.has(idx(c, r))) {
+          risers.push({ c, r, ch: glyph[idx(c, r)], t0: now });
+          edge[c] = r + 1;
+          if (!raf) raf = requestAnimationFrame(frame);
+        }
+      }
+    }
+    let timer = 0;
+    const run = (on: boolean) => {
+      clearInterval(timer);
+      timer = 0;
+      if (on && !reduceMotion()) timer = window.setInterval(tick, 90);
+    };
+    new IntersectionObserver((es) => run(es[0].isIntersecting), { rootMargin: '120px' }).observe(footer);
+
+    // the pointer over the drawing: the tiles near it turn orange for a moment
+    footer.addEventListener('pointermove', (ev) => {
+      if (!logo.size) return;
+      const k = canvas.getBoundingClientRect();
+      const c = Math.floor((ev.clientX - k.left - ox) / P), r = Math.floor((ev.clientY - k.top) / P);
+      const until = performance.now() + 700;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const i = idx(c + dc, r + dr);
+        if (c + dc >= 0 && c + dc < cols && logo.has(i)) { hot.set(i, until); drawCell(c + dc, r + dr); }
+      }
+    });
+
+    let lastW = 0, lastH = 0;
+    const relayout = () => {
+      if (footer.clientWidth === lastW && footer.clientHeight === lastH) return;
+      lastW = footer.clientWidth;
+      lastH = footer.clientHeight;
+      layout();
+    };
+    new ResizeObserver(relayout).observe(footer);
+    document.fonts.load('500 10px "MM Hanzi"', '你').finally(() => { lastW = 0; relayout(); });
+  }
 </script>
 
 <style>
@@ -73,8 +261,21 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
     align-items: flex-start;
     gap: 0;
     padding: 0 max(48px, calc((100vw - 1200px) / 2)) 64px;
-    border-top: 1px solid var(--outline);
-    overflow: clip;
+    position: relative;
+  }
+  /* the grid: over the whole footer and a little above it, where its ragged top is */
+  .fgrid {
+    position: absolute;
+    left: 0;
+    top: calc(-1 * var(--rise, 112px));
+    width: 100%;
+    height: calc(100% + var(--rise, 112px));
+    pointer-events: none;
+  }
+  .info,
+  .footer-zw {
+    position: relative;
+    z-index: 1;
   }
 
   .info {
@@ -172,11 +373,11 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
     color: var(--text);
   }
 
-  /* 中文 in tiles at the top right, like the info's first line (src/components/ZhongwenTiles.astro);
-     on phones it is in the hero instead */
+  /* the drawing's place at the top right: 46 by 27 cells, then MAXXING (4 rows lower, 2 rows tall) */
   .footer-zw {
-    flex: 0 1 var(--zw-w, 1288px);
-    min-width: 0;
+    flex: none;
+    width: calc(46 * var(--pitch, 14px));
+    height: calc(33 * var(--pitch, 14px));
     margin-top: 88px;
     margin-left: 48px;
   }
@@ -197,10 +398,7 @@ import ZhongwenTiles from './ZhongwenTiles.astro';
       flex-wrap: wrap;
     }
     .footer-zw {
-      flex: none;
-      width: 100%;
-      max-width: 610px;
-      margin-top: 56px;
+      margin-top: 72px;
       margin-left: 0;
     }
   }
