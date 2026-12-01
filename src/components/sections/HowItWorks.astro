@@ -554,15 +554,18 @@ import Section from '../Section.astro';
   }
   const markY=m=>{const r=m.getBoundingClientRect();return m.tagName==='P'?r.top+13:r.top+r.height/2;};
   // Side by side: the text is pushed down so that the first paragraph is level with the board's main
-  // row before anything moves, and the last paragraph ends the block exactly half a board below its
-  // first line, so the board lets go with its middle on that paragraph and goes no lower.
+  // row before anything moves, and the block ends where the circle of the last step is centred on the
+  // last paragraph: the board lets go there and goes no lower.
   function alignText(){
     const panel=listEl.parentElement,last=stepEls[N-1];
     panel.style.paddingTop='';last.style.minHeight='';
     if(isStacked())return;
     const half=stage.offsetHeight/2;
     panel.style.paddingTop=Math.max(0,Math.round(half-(markY(stepEls[0])-panel.getBoundingClientRect().top)))+'px';
-    last.style.minHeight=Math.round(half+13)+'px';
+    // the circle of the last step is drawn a little above the board's middle (its caption sits under it):
+    // the board lets go when the circle's centre is level with the middle of the last paragraph
+    const ringCy=Math.round((stage.offsetHeight-30)/2)-4;
+    last.style.minHeight=Math.round(last.offsetHeight/2+stage.offsetHeight-ringCy)+'px';
   }
   let ticking=false;
   function onScroll(){
