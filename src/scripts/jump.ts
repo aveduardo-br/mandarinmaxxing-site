@@ -15,12 +15,27 @@ const stop = () => {
   frame = 0;
 };
 
-function destOf(el: HTMLElement | null) {
+export function destOf(el: HTMLElement | null) {
   const max = document.documentElement.scrollHeight - innerHeight;
   if (!el) return 0; // #top
   const narrow = matchMedia('(max-width: 1180px)').matches;
   const line = Math.max(narrow ? 88 : 48, innerHeight * (narrow ? LINE_NARROW : LINE_WIDE));
-  return Math.max(0, Math.min(max, el.getBoundingClientRect().top + scrollY - line));
+  const clamp = (y: number) => Math.max(0, Math.min(max, y));
+  // The pinned group (sections/HowItWorks.astro): a tall sticky block that stands still for a stretch of
+  // scroll, so where its sections are on screen doesn't say where they are in the page. Their place is
+  // worked out from the range around the group; the pinned section goes to the spot where it stops,
+  // and whatever comes after it inside the group is reached only after the whole pinned stretch.
+  const group = el.closest<HTMLElement>('[data-pin-group]');
+  const range = group?.parentElement;
+  const pin = group?.querySelector<HTMLElement>('[data-pin]');
+  if (group && range && pin) {
+    const inGroup = (x: HTMLElement) => x.getBoundingClientRect().top - group.getBoundingClientRect().top;
+    const start = range.getBoundingClientRect().top + scrollY;
+    if (pin.contains(el)) return clamp(start + inGroup(pin) - Number(pin.dataset.pinAt ?? line) + 2);
+    const after = !!(pin.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return clamp(start + inGroup(el) - line + (after ? (range.querySelector<HTMLElement>('[data-pin-room]')?.offsetHeight ?? 0) : 0));
+  }
+  return clamp(el.getBoundingClientRect().top + scrollY - line);
 }
 
 export function glideTo(el: HTMLElement | null) {
