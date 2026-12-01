@@ -6,11 +6,11 @@
 // from that lesson. Everything sits in the page's column: on the left a list of the four parts
 // (Chunks, Last lesson comes back, Spaced review, One situation at a time), on the right the board
 // (list above the board on phones).
-// The list is the control: one part is open at a time, showing the current step's text, a thin
-// line of the part's progress under its name, ending in which step it is (1 / 3). Nothing follows the
-// scroll. The steps play by themselves while the section is on screen (the line runs on; after a
-// part's last step the next part opens), wait while the pointer is over the board, and can be moved
-// by hand: a click on a part's name (the open one moves to its next step), or the left and right keys.
+// The list is the control: one part is open at a time, showing the current step's text and, under
+// its name, which step it is (1 / 3). Nothing follows the scroll and nothing shows the time. The
+// steps play by themselves while the section is on screen (after a part's last step the next part
+// opens), wait while the pointer is over the board, and can be moved by hand: a click on the step
+// count or on the open name (next step of the part), on another part's name, or the left and right keys.
 // The tiles here are built by this file's own script (two states: orange or off), not by tiles.ts,
 // but they flip with the same timing. Every hanzi must be in public/fonts/zpix-site.woff
 // (scripts/subset-zpix.py).
@@ -143,38 +143,39 @@ import Section from '../Section.astro';
     overflow: hidden;
     padding-left: var(--hw-in, 38px);
   }
-  /* one thin line under the open name: the part's progress. It runs from left to right over all the
-     steps of the part, in the grey of a played step (--hw-p, 0 to 1, set by the script's clock). */
-  .hw-prog {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 8px;
-  }
-  /* which step of the part this is, at the end of the line */
+  /* under the open name: which step of the part this is (1 / 3). It is also the way forward: a
+     click moves to the part's next step and the number rolls up. */
   .hw-count {
-    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0 0 6px -6px;
+    border: 0;
+    padding: 4px 6px;
+    background: none;
+    cursor: pointer;
     font-family: var(--f-mono);
     font-size: var(--fs-label);
     line-height: var(--lh-label);
     letter-spacing: 0.06em;
     color: var(--muted);
     white-space: nowrap;
+    transition: color 0.15s ease;
   }
-  .hw-line {
-    position: relative;
-    flex: 1 1 0;
-    height: 1px;
-    background: #2a2a2a;
+  .hw-count:hover {
+    color: var(--text);
   }
-  .hw-line::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--muted);
-    transform-origin: 0 50%;
-    transform: scaleX(var(--hw-p, 0));
-    transition: transform 0.12s linear;
+  .hw-count:focus-visible {
+    outline: 1px solid var(--text);
+  }
+  /* the window the current number rolls through */
+  .hw-cn {
+    display: inline-block;
+    overflow: hidden;
+    height: var(--lh-label);
+  }
+  .hw-cn > span {
+    display: block;
   }
   .hw-text {
     font-size: 16px;
@@ -563,9 +564,11 @@ import Section from '../Section.astro';
     head.addEventListener('click',()=>{if(beat<0||BEATS[beat].sec!==si)jump(first);else jump(beat+1<N&&BEATS[beat+1].sec===si?beat+1:first);});
     const body=document.createElement('div');body.className='hw-ibody';
     const inn=document.createElement('div');inn.className='hw-iin';
-    const line=document.createElement('div');line.className='hw-prog';line.innerHTML='<div class="hw-line"></div><span class="hw-count" aria-hidden="true"></span>';
+    const len=BEATS.filter(b=>b.sec===si).length;
+    const line=document.createElement('button');line.type='button';line.className='hw-count';line.innerHTML='<span class="hw-cn"><span>1</span></span><span>/</span><span>'+len+'</span>';
+    line.addEventListener('click',()=>jump(beat+1<N&&BEATS[beat+1].sec===si?beat+1:first));
     const text=document.createElement('p');text.className='hw-text';
-    inn.append(line,text);body.appendChild(inn);it.append(head,body);listEl.appendChild(it);items.push({it,head,text,count:line.querySelector('.hw-count'),first,len:BEATS.filter(b=>b.sec===si).length});
+    inn.append(line,text);body.appendChild(inn);it.append(head,body);listEl.appendChild(it);items.push({it,head,text,count:line,num:line.querySelector('.hw-cn > span'),first,len});
   });
   const reduce=reduceMotion();
   function renderText(i){
@@ -575,7 +578,11 @@ import Section from '../Section.astro';
     items.forEach((x,si)=>{x.it.classList.toggle('open',si===b.sec);x.head.setAttribute('aria-expanded',si===b.sec);});
     writeLine(items[b.sec].text,b.text,was===b.sec);
     setClock(0);
-    items[b.sec].count.textContent=(i-items[b.sec].first+1)+' / '+items[b.sec].len;
+    {const x=items[b.sec],n=String(i-x.first+1),old=x.num.textContent;
+     x.count.setAttribute('aria-label','Step '+n+' of '+x.len+'. Next step');
+     if(old!==n){x.num.textContent=n;
+       // the number rolls: up when it grows, down when it goes back
+       if(was===b.sec&&!reduce){const up=+n>+old?1:-1;x.num.animate([{transform:`translateY(${up*100}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'});}}}
     // how long this step stays before the next one comes by itself
     stepMs=1000*(b.cycle?5.2:Math.max(3.5,2+b.text.replace(/<[^>]+>/g,'').length/40));
   }
@@ -583,12 +590,10 @@ import Section from '../Section.astro';
   // The fill is a CSS animation, so holding it (pointer over the section, section off screen) is one class.
   function jump(i){i=Math.max(0,Math.min(N-1,i));if(i!==beat)go(i);}
   // The clock: counts only while the section is on screen and the pointer is off the board. The
-  // current segment of the line shows it; when it is full the next step comes. The last step stays.
+  // Nothing shows it; when a step's time is up the next step comes. The last step stays.
   let clock=0,stepMs=4000,live=false,hold=false;
   function setClock(v){
-    clock=v;const i=Math.max(0,shownText),x=items[BEATS[i].sec],k=i-x.first;
-    // the part's line: the steps already played, plus how far into this one
-    root.style.setProperty('--hw-p',((k+(reduce||i>=N-1?1:Math.min(1,clock/stepMs)))/x.len).toFixed(4));
+    clock=v;
   }
   if(!reduce){let last=performance.now();setInterval(()=>{
     const now=performance.now(),dt=now-last;last=now;
