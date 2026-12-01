@@ -4,27 +4,36 @@
 // (new word, chunk, swap, gaps, last lesson, spaced review ×2, the situation, part 2, the whole level
 // as a circle). Everything sits in the page's column: the step's text on the left, the board on the
 // right (text above the board on phones).
-// The steps follow the scroll, and the page stands still while they run: index.astro wraps this
-// section and its two neighbours in [data-pin-range] > [data-pin-group]; the group is one tall sticky
-// block that stops when this section reaches the middle of the screen, so the end of the section
-// above and the start of the one below stay in view. The range's last child,
-// [data-pin-room], is the extra scroll length. src/scripts/jump.ts knows about the pin when a link jumps to a section inside the group.
+// Nothing here follows the scroll. The steps play by themselves while the section is on screen (the
+// current segment of the progress line fills up, then the next step comes), wait while the pointer
+// is over the section, and can be moved by hand: the two arrows next to the step's name, a click
+// on a segment of the line, or the left and right keys.
 // The tiles here are built by this file's own script (two states: orange or off), not by tiles.ts,
 // but they flip with the same timing. Every hanzi must be in public/fonts/zpix-site.woff
 // (scripts/subset-zpix.py).
 import Section from '../Section.astro';
 ---
 
-<div class="hw" data-how data-pin>
-  <Section id="how" num="03" title="How a lesson is built" tiled>
-    <p class="prose">
-      One tile is one word. Keep scrolling and watch a lesson put itself together, piece by piece. Hover any tile to
-      see what it means.
-    </p>
+<Section id="how" num="03" title="How a lesson is built" tiled>
+  <p class="prose">
+    One tile is one word. Watch a lesson put itself together, piece by piece. Hover any tile to see what it means.
+  </p>
 
+  <div class="hw" data-how>
+    <div class="hw-bar" data-hw="bar"></div>
     <div class="hw-wrap" data-hw="wrap">
       <div class="hw-panel">
-        <h3 class="hw-title" data-hw="title"></h3>
+        <div class="hw-head">
+          <h3 class="hw-title" data-hw="title"></h3>
+          <div class="hw-nav">
+            <button type="button" data-hw="prev" aria-label="Previous step">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M11 6H1M5 2 1 6l4 4" stroke="currentColor" stroke-width="1.5"></path></svg>
+            </button>
+            <button type="button" data-hw="next" aria-label="Next step">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 6h10M7 2l4 4-4 4" stroke="currentColor" stroke-width="1.5"></path></svg>
+            </button>
+          </div>
+        </div>
         <p class="hw-text" data-hw="text"></p>
       </div>
       <div class="hw-stage" data-hw="stage">
@@ -32,25 +41,99 @@ import Section from '../Section.astro';
         <div class="hw-board" data-hw="board"><div class="hw-tags" data-hw="tags"></div></div>
         <div class="hw-zcap" data-hw="zcap"><span class="e">HSK 1 · 22 situations · 300 words</span></div>
       </div>
-      <div class="hw-rail" data-hw="rail"></div>
     </div>
-  </Section>
-</div>
+  </div>
+</Section>
 
 <style is:global>
   /* global: most of the board is built in JS. Everything is under .hw / .hw-hov. */
+  .hw {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  /* progress: one segment per step, grouped by part. The current one fills while its step plays. */
+  .hw-bar {
+    display: flex;
+    gap: 10px;
+  }
+  .hw-grp {
+    display: flex;
+    gap: 3px;
+    flex: 1 1 0;
+  }
+  .hw-bar button {
+    flex: 1 1 0;
+    height: 20px;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .hw-bar button i {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #242424;
+    transition: background-color 0.3s ease;
+  }
+  .hw-bar button:hover i {
+    background: #3a3a3a;
+  }
+  .hw-bar button.seen i {
+    background: #5c5c5c;
+  }
+  .hw-bar button.on i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: 0 50%;
+  }
+  /* --hw-dur is set per step by the script; the fill only runs while the section is on screen
+     (.live) and the pointer is not over it (.hold) */
+  .hw.auto .hw-bar button.on:not(.last) i::after {
+    animation: hw-fill var(--hw-dur, 6s) linear both paused;
+  }
+  .hw.auto.live:not(.hold) .hw-bar button.on i::after {
+    animation-play-state: running;
+  }
+  @keyframes hw-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .hw-bar button:focus-visible,
+  .hw-nav button:focus-visible {
+    outline: 1px solid var(--text);
+    outline-offset: 2px;
+  }
+
   .hw-wrap {
     position: relative;
     display: flex;
     align-items: center;
     gap: 24px;
-    padding-block: 16px;
   }
   .hw-panel {
-    flex: 0 0 240px;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
+  }
+  .hw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .hw-title {
     font-family: var(--f-display);
@@ -58,93 +141,52 @@ import Section from '../Section.astro';
     line-height: var(--lh-h3);
     font-weight: 500;
     color: var(--text);
+    white-space: nowrap;
+  }
+  /* previous / next: two tiles */
+  .hw-nav {
+    display: flex;
+    gap: 2px;
+    flex: none;
+  }
+  .hw-nav button {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e1e1e;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.2s ease;
+  }
+  .hw-nav button:hover {
+    background: var(--accent);
+    color: #161616;
+  }
+  .hw-nav button:disabled {
+    opacity: 0.35;
+    pointer-events: none;
   }
   .hw-text {
     font-size: 16px;
     line-height: 26px;
     color: rgba(224, 224, 224, 0.8);
-    min-height: 208px;
+    min-height: 182px;
   }
   .hw-text .hi {
     font-weight: 500;
     color: var(--text);
   }
 
-  /* progress: one square per step, grouped by part */
-  .hw-rail {
-    position: absolute;
-    right: -30px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .hw-grp {
-    display: flex;
-    flex-direction: column;
-  }
-  .hw-rail button {
-    width: 20px;
-    height: 12px;
-    border: 0;
-    padding: 0;
-    background: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .hw-rail button i {
-    width: 8px;
-    height: 8px;
-    background: #242424;
-    display: block;
-    transition: background-color 0.3s ease;
-  }
-  .hw-rail button.seen i {
-    background: #4a4a4a;
-  }
-  .hw-rail button.on i {
-    background: var(--accent);
-  }
-  .hw-rail button:focus-visible {
-    outline: 1px solid var(--text);
-  }
-  .hw-hint {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding-top: 10px;
-    font-family: var(--f-mono);
-    font-size: var(--fs-label);
-    line-height: var(--lh-label);
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    transition: opacity 0.5s ease;
-  }
-  .hw-hint.gone {
-    opacity: 0;
-  }
-  @keyframes hw-drop {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(4px);
-    }
-  }
-  .hw-hint svg {
-    animation: hw-drop 1.4s ease-in-out infinite;
-  }
-
   /* the board */
   .hw-stage {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 0 0 360px;
     position: relative;
     display: flex;
     align-items: center;
@@ -342,13 +384,12 @@ import Section from '../Section.astro';
     opacity: 1;
   }
 
-  /* narrow column: the text goes above the board, the progress squares above the text */
+  /* narrow column: the text goes above the board */
   @media (max-width: 760px) {
     .hw-wrap {
       flex-direction: column;
       align-items: stretch;
       gap: 0;
-      padding-block: 8px 0;
     }
     .hw-panel {
       flex: none;
@@ -360,26 +401,6 @@ import Section from '../Section.astro';
       flex: none;
       width: 100%;
       margin-top: 8px;
-    }
-    .hw-rail {
-      position: static;
-      transform: none;
-      order: -1;
-      flex-direction: row;
-      align-items: center;
-      align-self: flex-start;
-      gap: 8px;
-      margin: 0 0 12px -2px;
-    }
-    .hw-grp {
-      flex-direction: row;
-    }
-    .hw-rail button {
-      width: 12px;
-      height: 20px;
-    }
-    .hw-hint {
-      display: none;
     }
     .hw-tag .m,
     .hw-hov .m {
@@ -394,9 +415,6 @@ import Section from '../Section.astro';
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hw-hint svg {
-      animation: none;
-    }
     .hw-board,
     .hw-t {
       transition: none;
@@ -408,7 +426,6 @@ import Section from '../Section.astro';
   // @ts-nocheck — ported from the approved prototype; kept close to it on purpose
   import { DUR as TILE_DUR, EASE_CLOSE, EASE_OPEN, reduceMotion } from '../../scripts/tiles';
   import { writeLine } from '../../scripts/write';
-  import { destOf } from '../../scripts/jump';
 
   const COL={orange:['#F07A42','#161616'],off:['#1E1E1E','#8A8A8A'],blue:['#8DB2BF','#161616'],olive:['#A9AB6A','#161616'],ochre:['#DBB260','#161616'],
    r0:['#F8D3BC','#161616'],r1:['#F6C1A2','#161616'],r2:['#F4AE87','#161616'],r3:['#F29C6E','#161616'],r4:['#F18B58','#161616'],r5:['#F07A42','#161616'],r6:['#6B3620','#D99B7C']};
@@ -468,15 +485,14 @@ import Section from '../Section.astro';
 
   // stepper (left panel)
   const root=document.querySelector('[data-how]');const $=n=>root.querySelector('[data-hw='+n+']');
-  const ctitle=$('title'),ctext=$('text'),rail=$('rail');
-  // the sticky group this section sits in, and the range that gives it room to stay (index.astro)
-  const group=root.closest('[data-pin-group]'),range=group.parentElement;
+  const ctitle=$('title'),ctext=$('text'),bar=$('bar'),prevB=$('prev'),nextB=$('next');
   let seen=-1,shownText=-9;const N=BEATS.length,dotEls=[];
   {let grp=null;BEATS.forEach((b,i)=>{
-    if(i===0||BEATS[i-1].sec!==b.sec){grp=document.createElement('div');grp.className='hw-grp';rail.appendChild(grp);}
-    const d=document.createElement('button');d.setAttribute('aria-label','Step '+(i+1)+' of '+N+': '+SEC[b.sec][1]);d.innerHTML='<i></i>';
-    d.addEventListener('click',()=>jump(i));grp.appendChild(d);dotEls.push(d);});
-   const h=document.createElement('div');h.className='hw-hint';h.innerHTML='SCROLL<svg width="10" height="14" viewBox="0 0 10 14" fill="none"><path d="M5 0v12M1 8l4 4 4-4" stroke="currentColor" stroke-width="1.5"/></svg>';rail.appendChild(h);var hint=h;}
+    if(i===0||BEATS[i-1].sec!==b.sec){grp=document.createElement('div');grp.className='hw-grp';grp.style.flexGrow=BEATS.filter(x=>x.sec===b.sec).length;bar.appendChild(grp);}
+    const d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Step '+(i+1)+' of '+N+': '+SEC[b.sec][1]);d.innerHTML='<i></i>';
+    if(i===N-1)d.classList.add('last');
+    d.addEventListener('click',()=>jump(i));grp.appendChild(d);dotEls.push(d);});}
+  prevB.addEventListener('click',()=>jump(beat-1));nextB.addEventListener('click',()=>jump(beat+1));
   const reduce=reduceMotion();
   const swap=(line,html)=>writeLine(line,html);
   function renderText(i){
@@ -485,31 +501,14 @@ import Section from '../Section.astro';
     swap(ctitle,s[1]);swap(ctext,b.text);
     seen=Math.max(seen,i);
     dotEls.forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('seen',j<=seen&&j!==i);});
-    if(i>0)hint.classList.add('gone');
+    prevB.disabled=i<=0;nextB.disabled=i>=N-1;
+    // how long this step stays before the next one comes by itself
+    root.style.setProperty('--hw-dur',(b.cycle?8.5:b.zoom?0:Math.max(5,3+b.text.replace(/<[^>]+>/g,'').length/26))+'s');
   }
-  // The page stands still while the steps run: each stretch of scroll is one step.
-  const stepLen=()=>Math.max(150,innerHeight*.2);
-  let stickTop=0; // the group's sticky top: where it stops, with this section in the middle of the screen
-  function layoutPin(){
-    const narrow=matchMedia('(max-width: 1180px)').matches,min=narrow?72:16,h=root.offsetHeight;
-    // in the middle; if it doesn't fit, the board wins over the title
-    const at=h>innerHeight-min-8?Math.min(min,innerHeight-h-8):Math.round((innerHeight-h)/2);
-    stickTop=at-(root.getBoundingClientRect().top-group.getBoundingClientRect().top);
-    group.style.top=stickTop+'px';
-    range.querySelector('[data-pin-room]').style.height=N*stepLen()+'px';
-    root.dataset.pinAt=at;
-  }
-  // how far into the pinned stretch the page is, in px (negative before it)
-  const progress=()=>stickTop-range.getBoundingClientRect().top;
-  function onScroll(){
-    const p=progress();
-    if(p<0&&root.getBoundingClientRect().top>innerHeight*.8){go(-1);return;}
-    go(Math.max(0,Math.min(N-1,Math.floor(p/stepLen()))));
-    // the page's reveal waits for a block to pass 60% of the screen; while pinned, what is in view below
-    // would wait for the whole stretch, so it is shown now
-    if(p>=0)group.querySelectorAll('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight-24)el.classList.add('in');});
-  }
-  function jump(i){i=Math.max(0,Math.min(N-1,i));const top=range.getBoundingClientRect().top+scrollY-stickTop;scrollTo({top:top+(i+.4)*stepLen(),behavior:'smooth'});}
+  // The steps play by themselves: when the current segment of the line is full, the next step comes.
+  // The fill is a CSS animation, so holding it (pointer over the section, section off screen) is one class.
+  function jump(i){i=Math.max(0,Math.min(N-1,i));if(i!==beat)go(i);}
+  bar.addEventListener('animationend',e=>{if(e.animationName==='hw-fill'&&beat>=0&&beat<N-1)go(beat+1);});
 
   // board
   const board=$('board'),tagsEl=$('tags'),stage=$('stage'),gridbg=$('grid'),zcap=$('zcap');
@@ -535,7 +534,7 @@ import Section from '../Section.astro';
     // as big as fits: never past the pinned screen's edges, the caption included
     // as big as fits around the board without reaching the text or the next section
     const stacked=innerWidth<=760;
-    const R=discR=Math.max(4,Math.min(10.5,Math.floor(Math.min(stage.clientWidth+(stacked?8:40),stage.clientHeight+(stacked?-44:0))/px)/2));
+    const R=discR=Math.max(4,Math.min(10.5,Math.floor(Math.min(stage.clientWidth+(stacked?8:40),stage.clientHeight+(stacked?-44:-8))/px)/2));
     const base=STATES[STATES.length-1],out={},cx=4.5,cy=.5;RING_OF={};
     for(let y=Math.floor(cy-R)-1;y<=cy+R+1;y++)for(let x=Math.floor(cx-R)-1;x<=cx+R+1;x++){
       const dx=x+.5-cx,dy=y+.5-cy,d=Math.hypot(dx,dy);if(d>R)continue;const k=x+','+y;
@@ -556,7 +555,7 @@ import Section from '../Section.astro';
   const DUR=reduce?0:TILE_DUR,EC=EASE_CLOSE,EO=EASE_OPEN;
   function size(){
     const w=stage.clientWidth-16;
-    cell=w>=(X1+.4)*42?42:(w>=(X1+.4)*36?36:28);
+    cell=w>=(X1+.4)*36?36:28;
     stage.style.height=((Y1-Y0)*cell+32)+'px';
     board.style.width=X1*cell+'px';board.style.height=(Y1-Y0)*cell+'px';
     for(const k in tiles)place(tiles[k]);
@@ -675,17 +674,19 @@ import Section from '../Section.astro';
     });
   }
   // start
-  addEventListener('resize',()=>{size();layoutPin();onScroll();});
-  addEventListener('scroll',()=>{hoverOff();onScroll();},{passive:true});
-  const pinnedNow=()=>{const p=progress();return p>-120&&p<N*stepLen()+120;};
-  addEventListener('keydown',e=>{if(beat<0||e.altKey||e.metaKey||e.ctrlKey||!pinnedNow()||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();jump(beat+1);}else if(e.key==='ArrowLeft'){e.preventDefault();jump(beat-1);}});
+  addEventListener('resize',()=>size());
+  addEventListener('scroll',()=>hoverOff(),{passive:true});
+  let live=false;
+  addEventListener('keydown',e=>{if(!live||beat<0||e.altKey||e.metaKey||e.ctrlKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();jump(beat+1);}else if(e.key==='ArrowLeft'){e.preventDefault();jump(beat-1);}});
   function start(){
-    size();layoutPin();renderText(0);go(-1);onScroll();
-    // sections above can change height (a situation opening): keep the stop in the right place
-    new ResizeObserver(()=>{layoutPin();onScroll();}).observe(group);
-    // a link straight to a section inside the group: the browser's own jump doesn't know about the pin
-    const el=location.hash.length>1&&document.getElementById(location.hash.slice(1));
-    if(el&&group.contains(el))scrollTo({top:destOf(el),behavior:'instant'});
+    size();renderText(0);go(-1);
+    if(!reduce)root.classList.add('auto');
+    // the first word arrives when the board comes into view; the steps only run while most of it is there
+    new IntersectionObserver(es=>{live=es[0].isIntersecting;root.classList.toggle('live',live);if(live&&beat<0)go(0);},{threshold:.6}).observe($('wrap'));
+    if(matchMedia('(hover: hover)').matches){
+      root.addEventListener('pointerenter',()=>root.classList.add('hold'));
+      root.addEventListener('pointerleave',()=>root.classList.remove('hold'));
+    }
   }
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start);
 </script>

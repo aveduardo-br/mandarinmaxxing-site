@@ -14,17 +14,9 @@ import Research from '../components/sections/Research.astro';
   <Hero />
   <div class="body">
     <WhatItIs />
-    <!-- "How a lesson is built" plays its steps while the page stands still: the three sections are one
-         sticky group, so the neighbours stay in view (see sections/HowItWorks.astro) -->
-    <div class="pin-range" data-pin-range>
-      <div class="pin-group" data-pin-group>
-        <Topics />
-        <HowItWorks />
-        <Course />
-      </div>
-      <!-- the scroll length of the steps: its height is set by HowItWorks.astro -->
-      <div data-pin-room></div>
-    </div>
+    <Topics />
+    <HowItWorks />
+    <Course />
     <Install />
     <Faq />
     <Research />
@@ -33,24 +25,15 @@ import Research from '../components/sections/Research.astro';
 
 <style>
   /* Paper node 1B-0 */
-  .body,
-  .pin-group {
+  .body {
     display: flex;
     flex-direction: column;
     gap: 80px;
-  }
-  .body {
     padding-bottom: 120px;
   }
-  .pin-group {
-    position: sticky; /* top is set by HowItWorks.astro */
-  }
   @media (max-width: 720px) {
-    .body,
-    .pin-group {
-      gap: 64px;
-    }
     .body {
+      gap: 64px;
       padding-bottom: 80px;
     }
   }
