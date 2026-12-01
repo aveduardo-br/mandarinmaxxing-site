@@ -100,7 +100,7 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
     };
     const TOP = 10; // rows above the footer where runs of hanzi thin out and drift up
     const FADE = 6; // rows under those where the text is still gaining density
-    const DIM = 'rgba(242,242,242,0.065)';
+    const DIM = 'rgba(242,242,242,0.04)';
     const MX = [...'MAXXING'];
 
     let P = 14, cols = 0, rows = 0, ox = 0, dpr = 1;
@@ -159,10 +159,10 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
           logo.set(idx(c0 + c, r0 + r), colour());
           glyph[idx(c0 + c, r0 + r)] = pick(); // a tile always has its hanzi
         }));
-        // MAXXING: seven black tiles of 2 by 2 cells, with a cell between them, centred under the drawing
-        const mc0 = c0 + Math.round((ZW_GRID[0].length - (7 * 3 - 1)) / 2), mr0 = r0 + ZW_GRID.length + 3;
+        // MAXXING: seven black tiles of 2 by 2 cells, side by side as one tag, centred a row under the drawing
+        const mc0 = c0 + Math.round((ZW_GRID[0].length - 7 * 2) / 2), mr0 = r0 + ZW_GRID.length + 1;
         MX.forEach((ch, i) => {
-          const c = mc0 + i * 3;
+          const c = mc0 + i * 2;
           mx.push({ x: ox + c * P, y: mr0 * P, s: 2 * P, ch });
           for (const [dc, dr] of [[0, 0], [1, 0], [0, 1], [1, 1]]) under.add(idx(c + dc, mr0 + dr));
         });
@@ -207,7 +207,7 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
     function drawMx() {
       for (const m of mx) {
         ctx.fillStyle = '#000';
-        ctx.fillRect(m.x + 0.5, m.y + 0.5, m.s - 1, m.s - 1);
+        ctx.fillRect(m.x, m.y, m.s, m.s);
         ctx.fillStyle = '#f2f2f2';
         ctx.font = `600 ${Math.round(m.s * 0.5)}px Geist, system-ui, sans-serif`;
         ctx.fillText(m.ch, m.x + m.s / 2, m.y + m.s / 2 + 1);
@@ -444,11 +444,11 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
     color: var(--text);
   }
 
-  /* the drawing's place at the top right: 46 by 27 cells, then MAXXING (4 rows lower, 2 rows tall) */
+  /* the drawing's place at the top right: 46 by 27 cells, then MAXXING (a row lower, 2 rows tall) */
   .footer-zw {
     flex: none;
     width: calc(46 * var(--pitch, 14px));
-    height: calc(33 * var(--pitch, 14px));
+    height: calc(30 * var(--pitch, 14px));
     margin-top: 88px;
     margin-left: 24px;
   }
