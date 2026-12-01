@@ -24,7 +24,10 @@
      the system's Chinese sans. */
   --f-display: 'Geist', system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
   --fw-display: 600;
-  --f-pixel: 'Zpix', var(--f-display); /* Chunks neighbours only */
+  /* hanzi on tiles: Noto Sans SC Medium, a subset with the tiles' characters (public/fonts/hanzi-site.woff2,
+     scripts/subset-hanzi.py); Geist first for the digits and letters; the system's Chinese sans for anything
+     the subset lacks. The pixel font (Zpix) was retired from the tiles. */
+  --f-tile: 'Geist', 'MM Hanzi', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   /* hanzi: Ma Shan Zheng (Google Fonts, OFL, one weight); Kaiti only as a fallback */
   --f-brush: 'Ma Shan Zheng', 'Kaiti SC', 'STKaiti', serif;
   --fw-brush: 400;
