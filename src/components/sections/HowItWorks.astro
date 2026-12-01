@@ -6,11 +6,11 @@
 // from that lesson. Everything sits in the page's column: on the left a list of the four parts
 // (Chunks, Last lesson comes back, Spaced review, One situation at a time), on the right the board
 // (list above the board on phones).
-// The list is the control: one part is open at a time, showing the current step's text and, to its
-// left, one mark per step of that part. Nothing follows the scroll. The steps play by themselves
-// while the section is on screen (the current mark fills up, then the next step comes; after a
-// part's last step the next part opens), wait while the pointer is over the board, and can be
-// moved by hand: a click on a part's name or on a mark, or the left and right keys.
+// The list is the control: one part is open at a time, showing the current step's text, a thin
+// line of the part's progress under its name, ending in which step it is (1 / 3). Nothing follows the
+// scroll. The steps play by themselves while the section is on screen (the line runs on; after a
+// part's last step the next part opens), wait while the pointer is over the board, and can be moved
+// by hand: a click on a part's name (the open one moves to its next step), or the left and right keys.
 // The tiles here are built by this file's own script (two states: orange or off), not by tiles.ts,
 // but they flip with the same timing. Every hanzi must be in public/fonts/zpix-site.woff
 // (scripts/subset-zpix.py).
@@ -122,11 +122,6 @@ import Section from '../Section.astro';
   .hw-item.open .hw-ihead,
   .hw-item.open .hw-arrow {
     color: var(--text);
-    cursor: default;
-  }
-  .hw-marks button:focus-visible {
-    outline: 1px solid var(--text);
-    outline-offset: 2px;
   }
   /* the body opens by growing its grid row from 0 to its own height */
   .hw-ibody {
@@ -142,59 +137,46 @@ import Section from '../Section.astro';
     opacity: 1;
     transition-delay: 0s, 0.12s;
   }
+  /* the text starts where the open name does: after the arrow (--hw-in, measured by the script) */
   .hw-iin {
     min-height: 0;
     overflow: hidden;
-    display: flex;
-    /* the text starts where the open name does: after the arrow (--hw-in, measured by the script) */
-    gap: calc(var(--hw-in, 38px) - 12px);
+    padding-left: var(--hw-in, 38px);
   }
-  /* the steps of the open part: one mark each, stacked to the left of the text. Dark until its step
-     has played: the done ones are grey, and on the current one that same grey runs down while the
-     step plays (--hw-p, 0 to 1, set by the script's clock). No orange here. */
-  .hw-marks {
+  /* one thin line under the open name: the part's progress. It runs from left to right over all the
+     steps of the part, in the grey of a played step (--hw-p, 0 to 1, set by the script's clock). */
+  .hw-prog {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px;
+  }
+  /* which step of the part this is, at the end of the line */
+  .hw-count {
     flex: none;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding-block: 4px 14px;
+    font-family: var(--f-mono);
+    font-size: var(--fs-label);
+    line-height: var(--lh-label);
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    white-space: nowrap;
   }
-  .hw-marks button {
-    flex: 1 1 0;
-    width: 12px;
-    border: 0;
-    padding: 0;
-    background: none;
-    cursor: pointer;
-    display: flex;
-    justify-content: flex-start;
-  }
-  .hw-marks button i {
+  .hw-line {
     position: relative;
-    display: block;
-    width: 2px;
-    height: 100%;
+    flex: 1 1 0;
+    height: 1px;
     background: #2a2a2a;
-    transition: background-color 0.3s ease;
   }
-  .hw-marks button:hover i {
-    background: #4a4a4a;
-  }
-  .hw-marks button.seen i {
-    background: #5c5c5c;
-  }
-  .hw-marks button.on i::after {
+  .hw-line::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: #5c5c5c;
-    transform-origin: 50% 0;
-    transform: scaleY(var(--hw-p, 0));
+    background: var(--muted);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--hw-p, 0));
     transition: transform 0.12s linear;
   }
   .hw-text {
-    flex: 1 1 0;
-    min-width: 0;
     font-size: 16px;
     line-height: 26px;
     color: rgba(224, 224, 224, 0.8);
@@ -278,7 +260,7 @@ import Section from '../Section.astro';
       opacity 0.15s ease,
       transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  /* every piece is an off tile, today's lesson is orange. Under the pointer the whole situation
+  /* every piece is an off tile, none stands out. Under the pointer the whole situation
      turns orange and everything else steps back. */
   .hw-sg path {
     fill: #1e1e1e;
@@ -294,11 +276,9 @@ import Section from '../Section.astro';
     -webkit-user-select: none;
     transition: fill 0.2s ease;
   }
-  .hw-sg.today path,
   .hw-rings.hovering .hw-sg.kin path {
     fill: var(--accent);
   }
-  .hw-sg.today text,
   .hw-rings.hovering .hw-sg.kin text {
     fill: #161616;
   }
@@ -575,19 +555,17 @@ import Section from '../Section.astro';
   // stepper (left panel)
   const root=document.querySelector('[data-how]');const $=n=>root.querySelector('[data-hw='+n+']');
   const listEl=$('list');
-  let shownText=-9;const N=BEATS.length,dotEls=[],items=[];
+  let shownText=-9;const N=BEATS.length,items=[];
   SEC.forEach((sec,si)=>{
     const it=document.createElement('div');it.className='hw-item';
-    const head=document.createElement('button');head.type='button';head.className='hw-ihead';head.innerHTML='<span class="hw-arrow" aria-hidden="true"><span class="hw-dash">--</span>&gt;</span><span class="hw-name"></span>';head.lastChild.textContent=sec[1];
-    const first=BEATS.findIndex(b=>b.sec===si);head.addEventListener('click',()=>{if(beat<0||BEATS[beat].sec!==si)jump(first);});
+    const head=document.createElement('button');head.type='button';head.className='hw-ihead';head.innerHTML='<span class="hw-arrow" aria-hidden="true"><span class="hw-dash">--</span>&gt;</span><span class="hw-name"></span>';head.querySelector('.hw-name').textContent=sec[1];
+    const first=BEATS.findIndex(b=>b.sec===si);// a closed part opens on its first step; the open one moves on to its next step (and round again)
+    head.addEventListener('click',()=>{if(beat<0||BEATS[beat].sec!==si)jump(first);else jump(beat+1<N&&BEATS[beat+1].sec===si?beat+1:first);});
     const body=document.createElement('div');body.className='hw-ibody';
     const inn=document.createElement('div');inn.className='hw-iin';
-    const marks=document.createElement('div');marks.className='hw-marks';
-    BEATS.forEach((b,i)=>{if(b.sec!==si)return;
-      const d=document.createElement('button');d.type='button';d.tabIndex=-1;d.setAttribute('aria-label','Step '+(i+1)+' of '+N);d.innerHTML='<i></i>';
-      d.addEventListener('click',()=>jump(i));marks.appendChild(d);dotEls[i]=d;});
+    const line=document.createElement('div');line.className='hw-prog';line.innerHTML='<div class="hw-line"></div><span class="hw-count" aria-hidden="true"></span>';
     const text=document.createElement('p');text.className='hw-text';
-    inn.append(marks,text);body.appendChild(inn);it.append(head,body);listEl.appendChild(it);items.push({it,head,text});
+    inn.append(line,text);body.appendChild(inn);it.append(head,body);listEl.appendChild(it);items.push({it,head,text,count:line.querySelector('.hw-count'),first,len:BEATS.filter(b=>b.sec===si).length});
   });
   const reduce=reduceMotion();
   function renderText(i){
@@ -597,7 +575,7 @@ import Section from '../Section.astro';
     items.forEach((x,si)=>{x.it.classList.toggle('open',si===b.sec);x.head.setAttribute('aria-expanded',si===b.sec);});
     writeLine(items[b.sec].text,b.text,was===b.sec);
     setClock(0);
-    dotEls.forEach((d,j)=>{d.classList.toggle('on',j===i);d.classList.toggle('seen',j<i);});
+    items[b.sec].count.textContent=(i-items[b.sec].first+1)+' / '+items[b.sec].len;
     // how long this step stays before the next one comes by itself
     stepMs=1000*(b.cycle?5.2:Math.max(3.5,2+b.text.replace(/<[^>]+>/g,'').length/40));
   }
@@ -607,7 +585,11 @@ import Section from '../Section.astro';
   // The clock: counts only while the section is on screen and the pointer is off the board. The
   // current segment of the line shows it; when it is full the next step comes. The last step stays.
   let clock=0,stepMs=4000,live=false,hold=false;
-  function setClock(v){clock=v;root.style.setProperty('--hw-p',reduce||beat>=N-1?1:Math.min(1,clock/stepMs).toFixed(3));}
+  function setClock(v){
+    clock=v;const i=Math.max(0,shownText),x=items[BEATS[i].sec],k=i-x.first;
+    // the part's line: the steps already played, plus how far into this one
+    root.style.setProperty('--hw-p',((k+(reduce||i>=N-1?1:Math.min(1,clock/stepMs)))/x.len).toFixed(4));
+  }
   if(!reduce){let last=performance.now();setInterval(()=>{
     const now=performance.now(),dt=now-last;last=now;
     if(!live||hold||beat<0||beat>=N-1||document.hidden)return;
@@ -657,7 +639,7 @@ import Section from '../Section.astro';
         const ux=Math.cos(am),uy=Math.sin(am),x=cx+rm*ux,y=cy+rm*uy,st=el.style;
         // Zpix draws left of and below the centre of its box: whole pixels, nudged like the tiles
         tx.setAttribute('x',Math.round(x)+fs/12);tx.setAttribute('y',Math.round(y)+Math.round(fs*.36));tx.setAttribute('font-size',fs);tx.textContent=HZ58[idx];
-        el.setAttribute('class','hw-sg'+(idx===TODAY?' today':''));
+        el.setAttribute('class','hw-sg');
         st.setProperty('--ux',ux.toFixed(3));st.setProperty('--uy',uy.toFixed(3));
         st.setProperty('--d',(ri*70+k*9)+'ms');st.setProperty('--ft',(2.6+((k*7+ri*3)%5)*.5)+'s');st.setProperty('--fd',-((k*13+ri*5)%9)*.4+'s');
         const sg={el,x,y,ux,uy,sn,part,st:idx===TODAY?'Today’s lesson':idx<TODAY?'Learned':'Still ahead'};
