@@ -1,10 +1,11 @@
 ---
 // Footer.
-// There is no line above it. Behind everything a fine grid of small dim hanzi (no tiles) keeps
-// changing a glyph here and there; its top is ragged, columns ending at different heights, with a few
-// stray glyphs above, and now and then the top glyph of a column drifts up and fades. On the right,
-// some cells of the same grid are filled in as tiles: together they draw 中文 (data/zhongwen-grid.ts),
-// with MAXXING under it. Those are the only squares. Left: what the page offers again, as links.
+// There is no line above it. Behind everything a fine grid of small dim hanzi (no tiles), written
+// like text: runs of a few glyphs with gaps between them. It never sits still: glyphs change, runs
+// go out and come back, and above the footer the text thins out into loose runs that drift up until
+// they are gone. On the right, some cells of the same grid are filled in as tiles: together they
+// draw 中文 (data/zhongwen-grid.ts), with MAXXING under it. Those are the only squares; they turn
+// (close and open) when they change, and to orange under the pointer. Left: the links.
 // Narrower screens put the drawing above the links; phones have no drawing here (it is in the hero).
 import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKILL_LICENSE } from '../data/site';
 ---
@@ -71,7 +72,7 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
   }
 
   // ---------- the grid of hanzi ----------
-  import { ORANGE, MUTED_HERO, reduceMotion } from '../scripts/tiles';
+  import { ORANGE, MUTED_HERO, DUR, reduceMotion, withFlipSound, playFlipSound } from '../scripts/tiles';
   import { ZW_GRID } from '../data/zhongwen-grid';
   import { ZW_CHARS } from '../data/zhongwen';
   {
@@ -81,29 +82,58 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
     const chars = [...ZW_CHARS];
     const pick = () => chars[(Math.random() * chars.length) | 0];
     const rnd = (n: number) => (Math.random() * n) | 0;
+    // the grid is written like text: short runs of hanzi (words and chunks from the lessons) with gaps
+    const WORDS = ['你好', '谢谢', '再见', '太贵了', '我想看一下', '没关系', '多少钱', '朋友', '认识', '高兴', '喝茶', '吃饭', '今天', '明天', '我们', '便宜', '一点儿', '你什么时候来', '学汉语', '对不起', '不客气', '回家', '天气', '很', '的', '吗', '这个', '那个', '东西'];
+    const word = () => WORDS[rnd(WORDS.length)];
     let ci = 0;
     const colour = () => (Math.random() < 0.14 ? ORANGE : MUTED_HERO[ci++ % MUTED_HERO.length]);
-    const TOP = 8; // rows above the footer that the ragged top can reach into
-    const DIM = 'rgba(242,242,242,0.1)';
-    const FAINT = 'rgba(242,242,242,0.06)';
+    // a tile's hanzi: the tile's own colour, darker (not black)
+    const inkOf = new Map<string, string>();
+    const ink = (bg: string) => {
+      let v = inkOf.get(bg);
+      if (!v) {
+        const n = parseInt(bg.slice(1), 16);
+        v = `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map((x) => Math.round(x * 0.5)).join(',')})`;
+        inkOf.set(bg, v);
+      }
+      return v;
+    };
+    const TOP = 10; // rows above the footer where runs of hanzi thin out and drift up
+    const FADE = 6; // rows under those where the text is still gaining density
+    const DIM = 'rgba(242,242,242,0.065)';
     const MX = [...'MAXXING'];
 
     let P = 14, cols = 0, rows = 0, ox = 0, dpr = 1;
-    let glyph: string[] = [];
-    let edge: number[] = []; // per column: the first row that has a glyph
-    let stray = new Set<number>(); // loose glyphs above a column's top
+    let glyph: string[] = []; // '' is a gap
     let logo = new Map<number, string>(); // cell -> tile colour
     let under = new Set<number>(); // cells covered by MAXXING's tiles
     let mx: { x: number; y: number; s: number; ch: string }[] = [];
-    const hot = new Map<number, number>(); // cell -> until when it is orange (pointer)
+    const hot = new Map<number, number>(); // cell -> until when it stays orange (pointer)
+    type Flip = { t0: number; from: string; to: string; ch: string };
+    const flips = new Map<number, Flip>(); // tiles turning: they close and open again, like every tile
     const idx = (c: number, r: number) => r * cols + c;
+    // how much of a row is written: nothing at the very top, almost everything from the footer down
+    const density = (r: number) => (r < TOP ? 0.03 + 0.3 * Math.pow(r / TOP, 2) : Math.min(0.9, 0.33 + (0.57 * (r - TOP + 1)) / FADE));
+
+    function writeRow(r: number) {
+      const d = density(r);
+      let c = -rnd(3);
+      while (c < cols) {
+        const w = [...word()];
+        const on = Math.random() < d;
+        for (const ch of w) { if (c >= 0 && c < cols) glyph[idx(c, r)] = on ? ch : ''; c++; }
+        // between words: a gap now and then, wider where the text is thin
+        const gap = Math.random() < 0.3 + (1 - d) * 0.5 ? 1 + rnd(1 + Math.round((1 - d) * 4)) : 0;
+        for (let g = 0; g < gap; g++, c++) if (c >= 0 && c < cols) glyph[idx(c, r)] = '';
+      }
+    }
 
     function layout() {
       // the cell: as big as lets the drawing (46 cells wide) sit beside the links without leaving the
-      // screen, between 10 and 14 px; under 1280 the drawing is above the links
+      // screen, between 11 and 16 px; under 1280 the drawing is above the links
       const narrow = innerWidth < 1280;
       const padL = parseFloat(getComputedStyle(footer).paddingLeft);
-      P = narrow ? 12 : Math.max(10, Math.min(14, Math.floor((footer.clientWidth - padL - 610 - 48 - 32) / ZW_GRID[0].length)));
+      P = narrow ? 12 : Math.max(11, Math.min(16, Math.floor((footer.clientWidth - padL - 610 - 24 - 16) / ZW_GRID[0].length)));
       footer.style.setProperty('--pitch', `${P}px`);
       footer.style.setProperty('--rise', `${TOP * P}px`);
       const W = footer.clientWidth, H = footer.clientHeight + TOP * P;
@@ -113,16 +143,10 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
       cols = Math.ceil(W / P) + 1;
       rows = Math.ceil(H / P);
       ox = Math.round((W - cols * P) / 2);
-      glyph = Array.from({ length: cols * rows }, pick);
-      // the top: each column ends a little higher or lower than its neighbour, with a few long ones
-      edge = [];
-      let e = 4;
-      for (let c = 0; c < cols; c++) {
-        e = Math.max(2, Math.min(TOP - 1, e + rnd(5) - 2));
-        edge.push(Math.random() < 0.08 ? Math.max(0, e - 2 - rnd(3)) : e);
-      }
-      stray = new Set();
-      for (let c = 0; c < cols; c++) for (let r = Math.max(0, edge[c] - 4); r < edge[c] - 1; r++) if (Math.random() < 0.1) stray.add(idx(c, r));
+      glyph = new Array(cols * rows).fill('');
+      for (let r = 0; r < rows; r++) writeRow(r);
+      flips.clear();
+      hot.clear();
       // the drawing: the cells its place covers, snapped to the grid
       logo = new Map();
       under = new Set();
@@ -130,7 +154,11 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
       if (box.offsetWidth) {
         const b = box.getBoundingClientRect(), k = canvas.getBoundingClientRect();
         const c0 = Math.round((b.left - k.left - ox) / P), r0 = Math.round((b.top - k.top) / P);
-        ZW_GRID.forEach((row, r) => [...row].forEach((px, c) => px === '#' && logo.set(idx(c0 + c, r0 + r), colour())));
+        ZW_GRID.forEach((row, r) => [...row].forEach((px, c) => {
+          if (px !== '#') return;
+          logo.set(idx(c0 + c, r0 + r), colour());
+          glyph[idx(c0 + c, r0 + r)] = pick(); // a tile always has its hanzi
+        }));
         // MAXXING: seven black tiles of 2 by 2 cells, with a cell between them, centred under the drawing
         const mc0 = c0 + Math.round((ZW_GRID[0].length - (7 * 3 - 1)) / 2), mr0 = r0 + ZW_GRID.length + 3;
         MX.forEach((ch, i) => {
@@ -143,23 +171,37 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
     }
 
     function setFont() {
-      ctx.font = `500 ${P - 4}px "MM Hanzi", "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.font = `500 ${P - 3}px "MM Hanzi", "PingFang SC", "Microsoft YaHei", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
     }
-    function drawCell(c: number, r: number) {
+    function tile(x: number, y: number, bg: string, ch: string, sy: number) {
+      ctx.save();
+      ctx.translate(x + P / 2, y + P / 2);
+      ctx.scale(1, sy);
+      ctx.fillStyle = bg;
+      ctx.fillRect(-P / 2 + 0.5, -P / 2 + 0.5, P - 1, P - 1);
+      ctx.fillStyle = ink(bg);
+      ctx.fillText(ch, 0, 0.5);
+      ctx.restore();
+    }
+    function drawCell(c: number, r: number, now = 0) {
       if (c < 0 || r < 0 || c >= cols || r >= rows) return;
       const i = idx(c, r), x = ox + c * P, y = r * P;
       if (under.has(i)) return;
       ctx.clearRect(x, y, P, P);
       const bg = logo.get(i);
       if (bg) {
-        ctx.fillStyle = hot.has(i) ? ORANGE : bg;
-        ctx.fillRect(x + 0.5, y + 0.5, P - 1, P - 1);
-        ctx.fillStyle = '#161616';
-      } else if (r >= edge[c]) ctx.fillStyle = DIM;
-      else if (stray.has(i)) ctx.fillStyle = FAINT;
-      else return;
+        const f = flips.get(i);
+        if (f) {
+          const t = (now - f.t0) / DUR;
+          if (t < 1) tile(x, y, f.from, f.ch, 1 - t * t); // closing, speeding up
+          else tile(x, y, f.to, glyph[i], Math.min(1, 1 - Math.pow(2 - t, 2))); // opening, slowing down
+        } else tile(x, y, bg, glyph[i], 1);
+        return;
+      }
+      if (!glyph[i]) return;
+      ctx.fillStyle = DIM;
       ctx.fillText(glyph[i], x + P / 2, y + P / 2 + 0.5);
     }
     function drawMx() {
@@ -180,45 +222,62 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
       drawMx();
     }
 
-    // ---- it never sits still: glyphs change, the top moves, a glyph drifts up now and then ----
-    type Riser = { c: number; r: number; ch: string; t0: number };
-    let risers: Riser[] = [];
+    // ---- tiles turn (a new colour or a new hanzi), the same close-and-open as everywhere ----
     let raf = 0;
-    const columnTop = (c: number) => { for (let r = 0; r <= TOP; r++) drawCell(c, r); };
     function frame(now: number) {
       raf = 0;
-      risers = risers.filter((p) => {
-        const t = (now - p.t0) / 900;
-        columnTop(p.c);
-        if (t >= 1) return false;
-        ctx.fillStyle = `rgba(242,242,242,${(0.11 * (1 - t)).toFixed(3)})`;
-        ctx.fillText(p.ch, ox + p.c * P + P / 2, (p.r - t * 2.5) * P + P / 2 + 0.5);
-        return true;
-      });
-      if (risers.length) raf = requestAnimationFrame(frame);
+      for (const [i, f] of flips) {
+        if (now - f.t0 >= DUR * 2) { flips.delete(i); }
+        drawCell(i % cols, (i / cols) | 0, now);
+      }
+      if (flips.size) raf = requestAnimationFrame(frame);
     }
+    function flip(i: number, to: string, ch = glyph[i]) {
+      const from = flips.get(i)?.to ?? logo.get(i)!;
+      flips.set(i, { t0: performance.now(), from, to, ch: glyph[i] });
+      logo.set(i, to);
+      glyph[i] = ch;
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+
+    // ---- the text never sits still ----
+    // a run: the glyphs side by side on a row around a cell
+    function runAt(c: number, r: number): [number, number] | null {
+      if (!glyph[idx(c, r)] || logo.has(idx(c, r))) return null;
+      let a = c, b = c;
+      while (a > 0 && glyph[idx(a - 1, r)] && !logo.has(idx(a - 1, r)) && c - a < 6) a--;
+      while (b < cols - 1 && glyph[idx(b + 1, r)] && !logo.has(idx(b + 1, r)) && b - c < 6) b++;
+      return [a, b];
+    }
+    const free = (c: number, r: number) => !logo.has(idx(c, r)) && !under.has(idx(c, r));
     let n = 0;
     function tick() {
       const now = performance.now();
-      for (const [i, until] of hot) if (until < now) { hot.delete(i); drawCell(i % cols, (i / cols) | 0); }
-      for (let k = 0; k < 14; k++) {
-        const c = rnd(cols), r = rnd(rows), i = idx(c, r);
-        glyph[i] = pick();
-        if (logo.has(i) && Math.random() < 0.25) logo.set(i, colour());
-        drawCell(c, r);
-      }
       n++;
-      if (n % 3 === 0) { // a column's top moves a row
-        const c = rnd(cols);
-        edge[c] = Math.max(1, Math.min(TOP - 1, edge[c] + (Math.random() < 0.5 ? 1 : -1)));
-        columnTop(c);
+      // the pointer's orange goes back to the tile's own colour
+      for (const [i, h] of hot) if (h < now && !flips.has(i)) { hot.delete(i); flip(i, baseOf.get(i) ?? colour()); }
+      // glyphs change in place
+      for (let k = 0; k < 10; k++) {
+        const c = rnd(cols), r = rnd(rows), i = idx(c, r);
+        if (logo.has(i)) { if (!hot.has(i) && !flips.has(i) && Math.random() < 0.35) flip(i, Math.random() < 0.3 ? colour() : logo.get(i)!, pick()); continue; }
+        if (glyph[i]) { glyph[i] = pick(); drawCell(c, r); }
       }
-      if (n % 7 === 0) { // the top glyph of a column lets go: it drifts up and fades, the column ends lower
-        const c = rnd(cols), r = edge[c];
-        if (r < TOP - 1 && !logo.has(idx(c, r))) {
-          risers.push({ c, r, ch: glyph[idx(c, r)], t0: now });
-          edge[c] = r + 1;
-          if (!raf) raf = requestAnimationFrame(frame);
+      // gaps open and close: a run goes out, or a word is written into an empty stretch
+      for (let k = 0; k < 3; k++) {
+        const c = rnd(cols), r = rnd(rows), run = runAt(c, r);
+        if (run && Math.random() > density(r) * 0.75) { for (let x = run[0]; x <= run[1]; x++) { glyph[idx(x, r)] = ''; drawCell(x, r); } }
+        else if (!run && Math.random() < density(r)) { let x = c; for (const ch of word()) { if (x >= cols || glyph[idx(x, r)] || !free(x, r)) break; glyph[idx(x, r)] = ch; drawCell(x, r); x++; } }
+      }
+      // above the footer, runs let go and drift up a row at a time until they are gone
+      if (n % 2 === 0) for (let k = 0; k < 4; k++) {
+        const c = rnd(cols), r = rnd(TOP + 2), run = runAt(c, r);
+        if (!run) continue;
+        const [a, b] = run;
+        for (let x = a; x <= b; x++) {
+          const ch = glyph[idx(x, r)];
+          glyph[idx(x, r)] = '';
+          drawCell(x, r);
+          if (r > 0 && free(x, r - 1) && Math.random() < 0.9) { glyph[idx(x, r - 1)] = ch; drawCell(x, r - 1); }
         }
       }
     }
@@ -226,20 +285,32 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
     const run = (on: boolean) => {
       clearInterval(timer);
       timer = 0;
-      if (on && !reduceMotion()) timer = window.setInterval(tick, 90);
+      if (on && !reduceMotion()) timer = window.setInterval(tick, 110);
     };
     new IntersectionObserver((es) => run(es[0].isIntersecting), { rootMargin: '120px' }).observe(footer);
 
-    // the pointer over the drawing: the tiles near it turn orange for a moment
+    // the pointer over the drawing: the tiles under and around it turn to orange, with the flip sound
+    const baseOf = new Map<number, string>(); // what a hot tile goes back to
+    let lastCell = -1;
     footer.addEventListener('pointermove', (ev) => {
       if (!logo.size) return;
       const k = canvas.getBoundingClientRect();
       const c = Math.floor((ev.clientX - k.left - ox) / P), r = Math.floor((ev.clientY - k.top) / P);
-      const until = performance.now() + 700;
+      if (idx(c, r) === lastCell) return;
+      lastCell = idx(c, r);
+      const until = performance.now() + 900;
+      let any = false;
       for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
         const i = idx(c + dc, r + dr);
-        if (c + dc >= 0 && c + dc < cols && logo.has(i)) { hot.set(i, until); drawCell(c + dc, r + dr); }
+        if (c + dc < 0 || c + dc >= cols || !logo.has(i)) continue;
+        if (!hot.has(i)) {
+          baseOf.set(i, logo.get(i) === ORANGE ? colour() : logo.get(i)!);
+          if (reduceMotion()) { logo.set(i, ORANGE); drawCell(c + dc, r + dr); } else flip(i, ORANGE);
+          any = true;
+        }
+        hot.set(i, until);
       }
+      if (any) withFlipSound(() => playFlipSound());
     });
 
     let lastW = 0, lastH = 0;
@@ -267,9 +338,9 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
   .fgrid {
     position: absolute;
     left: 0;
-    top: calc(-1 * var(--rise, 112px));
+    top: calc(-1 * var(--rise, 140px));
     width: 100%;
-    height: calc(100% + var(--rise, 112px));
+    height: calc(100% + var(--rise, 140px));
     pointer-events: none;
   }
   .info,
@@ -379,7 +450,7 @@ import { SKILL_REPO, SKILL_RELEASES, SKILL_ISSUES, SKILL_ZIP, SKILL_VERSION, SKI
     width: calc(46 * var(--pitch, 14px));
     height: calc(33 * var(--pitch, 14px));
     margin-top: 88px;
-    margin-left: 48px;
+    margin-left: 24px;
   }
   /* not enough width for both: 中文 on top, text under it */
   @media (max-width: 1279px) {
