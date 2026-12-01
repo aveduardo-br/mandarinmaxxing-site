@@ -8,8 +8,9 @@
 // (board above the text on phones).
 // It is read by scrolling. On the left the four parts are written out in full, one paragraph per
 // step; on the right the board stays in the middle of the screen while the text goes by (on phones
-// the board stays at the top and the text passes under it). The paragraph crossing the reading
-// line is the current step: it and its part's name are lit, the rest is dim, and the board shows
+// the board stays at the top and the text passes under it). Steps are the same distance apart,
+// joined by a line with a break in the middle; when the break crosses the reading line the next
+// step begins: it and its part's name are lit, the rest is dim, and the board shows
 // that step. Nothing plays by itself except the word swapping in the "swap the word" step.
 // The tiles here are built by this file's own script (two states: orange or off), not by tiles.ts,
 // but they flip with the same timing. Every hanzi must be in public/fonts/zpix-site.woff
@@ -17,7 +18,7 @@
 import Section from '../Section.astro';
 ---
 
-<Section id="how" num="03" title="How a lesson is built" tiled>
+<Section id="how" num="03" title="How a lesson is built" head="What happens" sub="inside a lesson.">
   <p class="prose">
     One tile is one word. Scroll and watch a lesson put itself together, piece by piece. Hover any tile to see what it
     means.
@@ -47,18 +48,19 @@ import Section from '../Section.astro';
     align-items: flex-start;
     gap: 24px;
   }
-  /* the text: every part and every step written out, one after the other (built in JS). The space
-     under each step is what gives the tiles time to turn before the next one arrives. */
+  /* the text: every part and every step written out, one after the other (built in JS). The line
+     after each step is also what gives the tiles time to turn before the next one arrives. */
   .hw-panel {
     flex: 1 1 0;
     min-width: 0;
   }
-  /* Between two parts: a thin line down from one to the next, broken in the middle by a small
-     square. The square is where the board changes part (the script reads its position). */
+  /* After every step, the same distance and the same mark: a thin line down to the next step, broken
+     in the middle by a small square. The square is where the board changes step (the script reads
+     its position). */
   .hw-link {
     position: relative;
-    height: 132px;
-    margin: 4px 0 28px;
+    height: 120px;
+    margin: 16px 0;
   }
   .hw-link::before,
   .hw-link::after {
@@ -97,7 +99,7 @@ import Section from '../Section.astro';
     margin-bottom: 10px;
     transition: color 0.35s ease;
   }
-  .hw-part.on .hw-ptitle {
+  .hw-ptitle.on {
     color: var(--text);
   }
   /* a step: dim until it is the one being read */
@@ -105,7 +107,6 @@ import Section from '../Section.astro';
     font-size: 16px;
     line-height: 26px;
     color: rgba(224, 224, 224, 0.8);
-    min-height: 220px;
     opacity: 0.28;
     transition: opacity 0.35s ease;
   }
@@ -434,9 +435,6 @@ import Section from '../Section.astro';
     .hw-link {
       height: 96px;
     }
-    .hw-text {
-      min-height: 200px;
-    }
     .hw-tag .m,
     .hw-hov .m {
       font-size: 13px;
@@ -523,17 +521,17 @@ import Section from '../Section.astro';
   // stepper (left panel)
   const root=document.querySelector('[data-how]');const $=n=>root.querySelector('[data-hw='+n+']');
   const listEl=$('list');
-  const N=BEATS.length,parts=[],stepEls=[];
+  const N=BEATS.length,stepEls=[];
   const marks=[]; // per step: the element whose passing the reading line starts it
-  SEC.forEach((sec,si)=>{
-    let link=null;
-    if(si){link=document.createElement('div');link.className='hw-link';link.innerHTML='<i></i>';listEl.appendChild(link);}
-    const part=document.createElement('div');part.className='hw-part';
-    const h=document.createElement('h3');h.className='hw-ptitle';h.textContent=sec[1];part.appendChild(h);
-    BEATS.forEach((b,i)=>{if(b.sec!==si)return;const p=document.createElement('p');p.className='hw-text';p.innerHTML=b.text;part.appendChild(p);stepEls[i]=p;
-      // a part's first step starts at the square of the line above it, the others at their own first line
-      marks[i]=link&&BEATS[i-1].sec!==si?link.firstChild:p;});
-    listEl.appendChild(part);parts.push(part);if(link)part._link=link;
+  // Every step is followed by the same thing: a thin line down to the next one, broken in the middle
+  // by a small square. A part's name comes after the line, right above its first step.
+  const titles=[],links=[];
+  BEATS.forEach((b,i)=>{
+    if(i){const link=document.createElement('div');link.className='hw-link';link.innerHTML='<i></i>';listEl.appendChild(link);links[i]=link;}
+    if(!i||BEATS[i-1].sec!==b.sec){const h=document.createElement('h3');h.className='hw-ptitle';h.textContent=SEC[b.sec][1];listEl.appendChild(h);titles[b.sec]=h;}
+    const p=document.createElement('p');p.className='hw-text';p.innerHTML=b.text;listEl.appendChild(p);stepEls[i]=p;
+    // a step starts when the square of the line above it reaches the reading line (the first, at its own first line)
+    marks[i]=i?links[i].firstChild:p;
   });
   const reduce=reduceMotion();
   // light the step being read and its part
@@ -541,7 +539,8 @@ import Section from '../Section.astro';
   function renderText(i){
     if(i===shownText)return;shownText=i;
     stepEls.forEach((p,j)=>p.classList.toggle('on',j===i));
-    parts.forEach((x,si)=>{x.classList.toggle('on',i>=0&&BEATS[i].sec===si);if(x._link)x._link.classList.toggle('past',i>=0&&BEATS[i].sec>=si);});
+    titles.forEach((h,si)=>h.classList.toggle('on',i>=0&&BEATS[i].sec===si));
+    links.forEach((l,j)=>l.classList.toggle('past',i>=j));
   }
   // The reading line is where the board's main row sits once the board has stopped: its middle. A
   // step starts when its mark reaches that line, so a paragraph and the row it talks about are level.
