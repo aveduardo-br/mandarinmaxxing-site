@@ -11,7 +11,7 @@ Leia junto: `docs/research.md` (pesquisa e fontes), `docs/ladrilhos.md` (identid
 - **Tom: projeto, não empresa.** A ideia de comunidade aparece poucas vezes e de forma concreta ("The maps are public", "say so on GitHub and it gets fixed"). Primeira pessoa no hero e no FAQ; a 01 explica a skill em voz neutra.
 - **Dois métodos, uma lista.** Falar do HSK padrão e do mandarinmaxxing como dois métodos para as mesmas palavras; os níveis se correspondem (HSK 1 aqui = as 300 palavras do HSK 1 oficial). Dizer "nível" ou "lista oficial", não "livro": os livros HSK Standard Course seguem o HSK 2.0 e têm menos palavras por nível.
 - **A 03 mostra a sequência da aula; a 04 explica as ideias por trás** (chunks, a part anterior volta, revisão espaçada, uma situação por vez). Não descrever a interface no texto.
-- Copy desta rodada publicada direto na main, aguardando o retorno do Eduardo seção por seção.
+- **Retorno do Eduardo (02/12, 18h):** sem primeira pessoa no hero nem na 01 (a história pessoal fica no FAQ e nas redes); não usar "chapter" para explicar a diferença: o livro monta cada lição em volta de diálogos gravados, aqui a lição parte de uma situação do dia a dia; dizer "HSK by mandarinmaxxing", equivalente ao HSK padrão (mesmas palavras por nível); a 03 diz como a parte funciona e que o aluno controla nível, palavras por dia e quanto pratica; a 04 ("Inside a lesson") explica a aula por dentro sem citar outra seção; Install: "Four quick steps"; FAQ: "Is it free?", sem "Is it official?", e Gautech só no rodapé.
 
 ## Objetivo
 

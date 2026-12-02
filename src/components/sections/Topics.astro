@@ -115,8 +115,8 @@ const stripData = levelData[0].topics.map((t) => t.strip);
 
 <Section id="topics" num="02" title="Situations, not chapters" head="Grouped by the moment" sub="you’d use them.">
   <p class="prose">
-    If you study with the HSK Standard Course, the textbook series made for the test, the words come chapter by
-    chapter, around each chapter’s grammar. One of its lessons can look like this:
+    The HSK Standard Course, the textbook series made for the test, builds each lesson around a few short recorded
+    dialogues. The words of the lesson are the ones those dialogues happen to use. One lesson can look like this:
   </p>
   <div class="book">
     <div class="book-head">
@@ -152,11 +152,11 @@ const stripData = levelData[0].topics.map((t) => t.strip);
         ))
       }
     </div>
-    <p class="book-note">What ties them together is the chapter’s grammar, not a moment where you’d use them.</p>
+    <p class="book-note">They share a lesson because its dialogues use them, not because you’d use them together.</p>
   </div>
   <p class="prose">
-    Here a lesson is a situation: the words you’d need in one moment, learned together. Neither order is wrong. The
-    book’s follows the grammar, this one follows the conversation. Ten lessons from each level, as an example:
+    mandarinmaxxing starts from the other end: first a situation of everyday life, then the words you’d need in it.
+    Neither way is wrong. These are lessons of HSK by mandarinmaxxing, ten from each level:
   </p>
 
   <!-- outside .topics-wrap, whose overflow clip would cut the examples tag. The level switch: HSK in black tiles, the level in an orange one; a click shows the next level -->
@@ -164,6 +164,7 @@ const stripData = levelData[0].topics.map((t) => t.strip);
     <span class="label lvl-tag" data-lvl-note data-text="HSK 5 and 6: examples, not mapped yet" hidden aria-hidden="true"></span>
     <button class="lvl-btn" type="button" data-lvl data-cuelume-select aria-label="HSK 1. Show the next level">
       <span class="lt" aria-hidden="true">H</span><span class="lt" aria-hidden="true">S</span><span class="lt" aria-hidden="true">K</span><span class="lt lt-num" data-lvl-num aria-hidden="true">1</span>
+      <span class="lvl-by">by mandarinmaxxing</span>
       <span class="lvl-hint" aria-hidden="true">Next level →</span>
     </button>
     <p class="sr-only" aria-live="polite" data-lvl-live></p>
@@ -438,6 +439,13 @@ const stripData = levelData[0].topics.map((t) => t.strip);
   .lt-num {
     background-color: var(--accent);
     color: #161616;
+  }
+  .lvl-by {
+    margin-left: 12px;
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+    color: var(--accent);
+    white-space: nowrap;
   }
   .lvl-hint {
     margin-left: 12px;

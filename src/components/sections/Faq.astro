@@ -9,10 +9,9 @@ const items: Item[] = [
     id: 'faq-why',
     q: 'How did this start?',
     a: [
-      'It started as a tool to help me study. With the textbooks I was learning plenty of words, but when I tried to speak I couldn’t connect them, and my progress felt stuck. So I built this skill to learn by situation: everything around one moment, so I could actually talk about it.',
-      'I wrote my own course with it, 67 lessons covering HSK 1 and 2. I remembered words better and connected ideas faster. That’s my experience, not a promise.',
-      'A friend who was also studying tried it, liked it, and switched to learning with the skill. That’s when I opened it up to anyone.',
-      `The goal is a clear, direct way to learn Mandarin, closer to how I learned English, free for anyone who uses Claude. If a lesson feels off, say so <a href="${SKILL_ISSUES}" target="_blank" rel="noopener">on GitHub ↗</a> and it gets fixed for the next person.`,
+      'I made the skill to help me study Mandarin. I’d taken classes with teachers and used the textbooks, but I wanted something more personal, made for the way I learn. I didn’t like the textbook’s pacing, or how each lesson was built around a recording. I wanted to learn by situation, and still be studying the same words the HSK tests.',
+      'So I wrote my own course, 67 lessons covering HSK 1 and 2, and liked the result. I shared it with a friend who was also studying. He liked it too, we both made real progress, and we kept improving it together. That’s our experience, not a promise.',
+      `That’s how it became this skill. If a lesson feels off, say so <a href="${SKILL_ISSUES}" target="_blank" rel="noopener">on GitHub ↗</a> and it gets fixed for the next person.`,
     ],
     subs: [
       {
@@ -80,9 +79,10 @@ const items: Item[] = [
   },
   {
     id: 'faq-free',
-    q: 'Is it really free?',
+    q: 'Is it free?',
     a: [
-      'Yes. Free forever, and yours to keep. Study with it, change your own copy, read how it’s made. You need a Claude account, and a voice provider, if you connect one, has its own plans.',
+      'Yes, and it stays free. Study with it, change your own copy, adapt it to your level. The idea is a community project: a good way to study Mandarin that anyone can afford, built with the people who use it.',
+      'You need a Claude account, and a voice provider, if you connect one, has its own plans.',
     ],
     subs: [
       {
@@ -101,16 +101,9 @@ const items: Item[] = [
           `The method itself is yours to borrow: if you want to build your own course by situation, start from your own words. The details are in <a href="${SKILL_LICENSE}" target="_blank" rel="noopener">the license ↗</a>.`,
         ],
       },
-      {
-        id: 'faq-official',
-        q: 'Is it official?',
-        a: [
-          'No. mandarinmaxxing is an independent project by Gautech. It uses the official HSK word list and isn’t affiliated with the organization that runs the test.',
-        ],
-      },
     ],
   },
 ];
 ---
 
-<QA id="faq" kicker="FAQ" title="Questions" sub="before you start." digit="?" zh="问" items={items} section />
+<QA id="faq" kicker="FAQ" title="Questions" sub="about the skill and the project." digit="?" zh="问" items={items} section />

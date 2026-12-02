@@ -14,7 +14,7 @@ export const sections = [
   { id: 'what-it-is', num: '01', title: 'What it is' },
   { id: 'topics', num: '02', title: 'Situations, not chapters' },
   { id: 'lesson', num: '03', title: 'A real lesson' },
-  { id: 'how', num: '04', title: 'Behind a lesson' },
+  { id: 'how', num: '04', title: 'Inside a lesson' },
   { id: 'course', num: '05', title: 'Your course' },
   { id: 'install', num: '06', title: 'Install' },
 ] as const;
