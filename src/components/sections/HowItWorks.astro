@@ -317,11 +317,6 @@ import Section from '../Section.astro';
     flex-direction: column;
     gap: 2px;
     align-items: flex-start;
-    opacity: 0;
-    transform: translateY(5px);
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
     white-space: nowrap;
   }
   .hw-tag.r {
@@ -331,9 +326,22 @@ import Section from '../Section.astro';
     align-items: center;
     translate: -50% 0;
   }
-  .hw-tag.show {
-    opacity: 1;
-    transform: none;
+  /* each black block opens from its centre like a mask over text that doesn't move (as in section 02):
+     the first block, then the second; on the way out both close at once */
+  .hw-tag span {
+    clip-path: inset(0 50% 0 50%);
+    transition:
+      clip-path 0.3s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.2s ease;
+  }
+  .hw-tag.show span {
+    clip-path: inset(0 0 0 0);
+    transition:
+      clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.2s ease;
+  }
+  .hw-tag.show span:nth-child(2) {
+    transition-delay: 0.25s, 0s;
   }
   .hw-tag span,
   .hw-hov span,
@@ -342,9 +350,6 @@ import Section from '../Section.astro';
     background: #000;
     color: var(--text);
     font-family: var(--f-body);
-  }
-  .hw-tag span {
-    transition: opacity 0.2s ease;
   }
   .hw-tag.swap span {
     opacity: 0;
@@ -721,13 +726,16 @@ import Section from '../Section.astro';
     hoverOff();
     const keys=new Set([...Object.keys(tiles),...Object.keys(target)]);
     const ch=[];for(const k of keys){const t=tiles[k];const now=t?t.goal:null;if(!same(now,target[k]||null))ch.push(k);}
-    ch.sort((a,b)=>dist(a,f)-dist(b,f));
+    const back=prev>=0&&i>=0&&i<prev,f0=back?BEATS[prev].focus:f;
+    if(back)ch.sort((a,b)=>dist(b,f0)-dist(a,f0));else ch.sort((a,b)=>dist(a,f)-dist(b,f));
     const moving=ch.filter(k=>{const a=tiles[k]?tiles[k].goal:null,b=target[k]||null;return !(a&&b&&a[0]===b[0]&&!a[1].startsWith('gap:')&&!b[1].startsWith('gap:'));});
     const step=zo?14:(moving.length>8?40:80);
     let n=0;ch.forEach(k=>{const mv=moving.includes(k);setTile(k,target[k],mv?(n++)*step:0);});
     // tags
-    const keep=new Set(i>=0?BEATS[i].tags.map(tagKey):[]);
-    [...tagsEl.children].forEach(e=>{if(e.dataset.gone||keep.has(e.dataset.key))return;e.dataset.gone=1;e.classList.remove('show');setTimeout(()=>e.remove(),320);});
+    // a tag of the step before stays only if the new step has the very same one, in the same place;
+    // every other closes now, and the new ones open once the tiles have turned
+    const keep=new Map(i>=0?BEATS[i].tags.map(g=>[tagKey(g),tagHTML(g.id==='cyc'&&BEATS[i].cycle?CYCLE[0][2]:g.m,g.e)]):[]);
+    [...tagsEl.children].forEach(e=>{if(e.dataset.gone||keep.get(e.dataset.key)===e._h)return;e.dataset.gone=1;e.classList.remove('show');setTimeout(()=>e.remove(),320);});
     clearTimeout(tagTimer);
     if(i>=0){const wait=Math.min(900,moving.length*step+DUR*2-140);tagTimer=setTimeout(()=>showTags(i),Math.max(200,wait));}
     if(i>=0&&BEATS[i].cycle){cycI=0;const my=token;cycTimer=setTimeout(function tick(){if(my!==token)return;nextCycle();cycTimer=setTimeout(tick,1150);},500);}
@@ -764,12 +772,12 @@ import Section from '../Section.astro';
       let z=g.m,e=g.e;if(g.id==='cyc'&&BEATS[i].cycle){z=CYCLE[cycI][2];}
       const key=tagKey(g),html=tagHTML(z,e);
       let el=[...tagsEl.children].find(x=>x.dataset.key===key&&!x.dataset.gone);
-      if(el){ // same place: only the words change
+      if(el&&el._h===html){ // the same tag carries on (the gaps of the translation may fill)
         if(g.id)el.dataset.id=g.id;else delete el.dataset.id;
         el.classList.toggle('filled',!!g.filled);
-        if(el._h!==html){el._h=html;el.classList.add('swap');setTimeout(()=>{el.innerHTML=el._h;el.classList.remove('swap');},200);}
         return;
       }
+      if(el){el.dataset.gone=1;el.classList.remove('show');const old=el;setTimeout(()=>old.remove(),320);}
       el=document.createElement('div');el.className='hw-tag'+(g.r!=null?' r':'')+(g.c!=null?' c':'')+(g.filled?' filled':'');el.dataset.key=key;if(g.id)el.dataset.id=g.id;if(g.for)el.dataset.for=g.for;el._h=html;el.innerHTML=html;
       if(g.r!=null)el.style.right=(X1-g.r)*cell+'px';else el.style.left=(g.c!=null?g.c:g.x)*cell+'px';
       if(g.b!=null)el.style.bottom=(Y1-g.b)*cell+'px';else el.style.top=(g.y-Y0)*cell+'px';
