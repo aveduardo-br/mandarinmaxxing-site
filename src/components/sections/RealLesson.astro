@@ -95,18 +95,18 @@ const steps = [
         <div class="rl-track" data-rl-track>
           <!-- 1 · Review -->
           <div class="rl-screen on" id="rl-screen-0" role="tabpanel" data-screen>
-            <div data-cap="A part always opens with a review: one new sentence for each word of the part before. Here, buy, things and shop." class="rl-msg">
+            <div data-cap="Three words in the part before, so three review sentences: buy, things and shop." class="rl-msg">
               <p><b>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</b></p>
               <p data-note-at="review"><b>Review 1 of 3</b></p>
               <p>Translate into Mandarin:<br /><span data-note-alt="review">What do you want to buy this afternoon?</span></p>
             </div>
-            <div data-cap="You answer in Mandarin, every time. There’s no multiple choice anywhere." class="rl-user" lang="zh-Hans">你今天下午想买什么？</div>
+            <div data-cap="There’s no multiple choice anywhere in a lesson." class="rl-user" lang="zh-Hans">你今天下午想买什么？</div>
             <div data-cap="Older words ride along: “this morning” was taught seven parts ago." class="rl-msg">
               <p><span class="ok">Right.</span></p>
               <p><b>Review 2 of 3</b></p>
               <p>Mom went shopping this morning.</p>
             </div>
-            <div data-cap="Typed with the Chinese keyboard: you write the sound and pick the character." class="rl-user" lang="zh-Hans" data-note-at="write">妈妈上午去买东西了。</div>
+            <div data-cap="With the Chinese keyboard you type the sound and pick the character." class="rl-user" lang="zh-Hans" data-note-at="write">妈妈上午去买东西了。</div>
             <div data-cap="The verdict and the next sentence come in one message, so the lesson keeps moving." class="rl-msg">
               <p><span class="ok">Right.</span></p>
               <p><b>Review 3 of 3</b></p>
@@ -130,7 +130,7 @@ const steps = [
                   </tbody>
                 </table>
               </section>
-              <div class="rl-grp" data-cap="Each new word arrives inside a phrase you can say right away. Swap one word and it still works.">
+              <div class="rl-grp" data-cap="The new words, already at work: asking a price, saying it’s too much, finding a cheap one.">
               <p><b>Useful phrases</b></p>
               <div class="rl-phrases">
                 {PHRASES.map(([h, p, m], k) => (
@@ -148,7 +148,7 @@ const steps = [
               <p>Apples are too expensive, I won’t buy them.</p>
             </div>
             <div data-cap="One thing is missing here: 太 needs 了 at the end." class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
-            <div data-cap="A correction quotes what you wrote, names the one thing to change, then gives the sentence fixed." class="rl-msg">
+            <div data-cap="What you miss isn’t scored. It comes back at the start of your next part." class="rl-msg">
               <p>Close. You wrote:</p>
               <p class="rl-quote" lang="zh-Hans" data-note-at="fix">苹果太贵，我不买了。</p>
               <p data-note-alt="fix"><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
@@ -156,9 +156,9 @@ const steps = [
             </div>
             <div class="rl-msg">
               <p><span class="ok">Right.</span> Now a listening exercise.</p>
-              <div class="rl-grp" data-cap="A short story in a native voice, made only of words you’ve met. The script stays hidden until you answer.">
-              <p data-note-at="talk"><b>Audio 1 · Buying apples</b></p>
-              <div class="rl-audio" data-rl-audio>
+              <div class="rl-grp" data-cap="The script stays hidden until you answer. Then you get it with pinyin and meaning.">
+              <p><b>Audio 1 · Buying apples</b></p>
+              <div class="rl-audio" data-rl-audio data-note-at="talk">
                 <button class="rl-play" type="button" aria-label="Play the clip" data-rl-play>
                   <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 1.8v8.4l7-4.2z" /></svg>
                   <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9h-2.5zM7 1.5h2.5v9h-2.5z" /></svg>
@@ -974,7 +974,11 @@ const steps = [
             const bt = b.top + shift - st.top;
             return bt < top + h + 6 && bt + b.height > top - 6;
           });
-          const left = side === 'l' ? 24 - w : W - (coversBubble ? 24 : 104);
+          let left = side === 'l' ? 24 - w : W - (coversBubble ? 24 : 104);
+          // an arrow that would run more than about 180px is a stretched one: the note comes into the
+          // window, 110px from the end of its line (never over one of the learner's messages)
+          const endX = tr.right - st.left + 10;
+          if (side === 'r' && !coversBubble && left - endX > 180) left = endX + 110;
           // what this note takes up on its side: the box and its arrow, down to the line it points at
           taken.push({ side, top: Math.min(top, tY - 14), bottom: Math.max(top + h, tY + 14) });
           n.style.left = `${left}px`;
