@@ -8,14 +8,15 @@ export const SKILL_CONTRIBUTING = `${SKILL_REPO}/blob/main/CONTRIBUTING.md`;
 export const SKILL_ZIP = `${SKILL_REPO}/releases/latest/download/mandarinmaxxing-claude.zip`;
 // Eduardo's profile on X, linked from his name in the hero
 export const AUTHOR_X = 'https://x.com/aveduardo_br';
-export const SKILL_VERSION = 'v0.9.1';
+export const SKILL_VERSION = 'v0.9.2';
 
 export const sections = [
   { id: 'what-it-is', num: '01', title: 'What it is' },
-  { id: 'topics', num: '02', title: 'Situations, not chapters' },
-  { id: 'how', num: '03', title: 'How a lesson is built' },
-  { id: 'course', num: '04', title: 'Your course' },
-  { id: 'install', num: '05', title: 'Install' },
+  { id: 'lesson', num: '02', title: 'A real lesson' },
+  { id: 'topics', num: '03', title: 'Situations, not chapters' },
+  { id: 'how', num: '04', title: 'How a lesson is built' },
+  { id: 'course', num: '05', title: 'Your course' },
+  { id: 'install', num: '06', title: 'Install' },
 ] as const;
 
 // the block after the questions: where the words come from and the studies behind the method
