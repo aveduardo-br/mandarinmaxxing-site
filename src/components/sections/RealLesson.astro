@@ -358,6 +358,11 @@ const steps = [
   }
   .rl #mandarinmaxxing-vocab span[lang='zh-Hans'] {
     font-size: 26px !important;
+    line-height: 1 !important;
+  }
+  /* vocab.js draws each character in a 40 px box (stroke order); a bit smaller here */
+  .rl #mandarinmaxxing-vocab .mm-c {
+    zoom: 0.85;
   }
 
   /* the reply box, as in Claude (only for the look: the lesson is moved through with the steps) */
