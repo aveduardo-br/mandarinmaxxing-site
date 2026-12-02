@@ -82,7 +82,8 @@ const {
       // in one after the other, in page order.
       const STEP = 100; // ms between items arriving together
       const items: HTMLElement[] = [];
-      document.querySelectorAll<HTMLElement>('[data-section]').forEach((sec) => {
+      // #research (Sources) is not a numbered section, but it arrives the same way
+      document.querySelectorAll<HTMLElement>('[data-section], #research').forEach((sec) => {
         for (const child of sec.children as HTMLCollectionOf<HTMLElement>) {
           const rows = child.matches('.bento') ? [...child.querySelectorAll<HTMLElement>(':scope > .bento-row')] : [];
           items.push(...(rows.length ? rows : [child]));

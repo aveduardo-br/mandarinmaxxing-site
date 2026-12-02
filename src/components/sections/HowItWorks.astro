@@ -250,6 +250,21 @@ import Section from '../Section.astro';
       transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
     animation: hw-float var(--ft) ease-in-out var(--fd) infinite alternate;
   }
+  /* once the pointer has been over the rings, pieces answer at once (no arrival delay) */
+  .hw-rings.show.met .hw-sg {
+    transition:
+      scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.2s ease,
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* the piece under the pointer comes forward; everything outside its lesson steps back */
+  .hw-rings.show.hovering .hw-sg.hot {
+    scale: 1.16;
+  }
+  .hw-rings.show.hovering .hw-sg:not(.kin) {
+    scale: 0.94;
+    opacity: 0.6;
+  }
   @keyframes hw-float {
     from {
       translate: calc(var(--ux) * -1.6px) calc(var(--uy) * -1.6px);
@@ -547,12 +562,13 @@ import Section from '../Section.astro';
   }
   // The reading line is where the board's main row sits once the board has stopped: its middle. A
   // step starts when its mark reaches that line, so a paragraph and the row it talks about are level.
-  // On phones the board is on top, and the line is a little under it.
+  // On phones the board is on top and the line sits just under it: a step starts when its dot has
+  // come up to the board, so the paragraph being read is the first one under it.
   const wrapEl=$('wrap');
   const isStacked=()=>innerWidth<=760;
   function readLine(){
     const sr=stage.getBoundingClientRect();
-    if(isStacked())return sr.bottom+(innerHeight-sr.bottom)*.45;
+    if(isStacked())return sr.bottom+(innerHeight-sr.bottom)*.18;
     return parseFloat(getComputedStyle(stage).top)+sr.height/2;
   }
   const markY=m=>{const r=m.getBoundingClientRect();return m.tagName==='P'?r.top+13:r.top+r.height/2;};
@@ -644,13 +660,15 @@ import Section from '../Section.astro';
       g.el.style.transform=p>.05?`translate(${Math.round(g.ux*p)}px,${Math.round(g.uy*p)}px)`:'';}
   }
   function ringHover(g,e){
-    hotSg=g;ringsEl.classList.add('hovering');for(const x of segs)x.el.classList.toggle('kin',x.sn===g.sn);
+    hotSg=g;ringsEl.classList.add('hovering','met');for(const x of segs){x.el.classList.toggle('kin',x.sn===g.sn);x.el.classList.toggle('hot',x===g);}
+    // an SVG paints in document order: the hovered piece's situation goes last, and the piece itself last of all
+    const svg=g.el.parentNode;if(svg.lastChild!==g.el){for(const x of segs)if(x.sn===g.sn&&x!==g)svg.appendChild(x.el);svg.appendChild(g.el);}
     hov.innerHTML=`<span class="e">Lesson ${g.sn} · part ${g.part} of ${PARTS[g.sn-1]}</span><span class="m">${SITS[g.sn-1]}</span><span class="e">${g.st}</span>`;
     hov.classList.add('show');ringPush(e);moveRingHov(e);
   }
   function moveRingHov(e){const w=hov.offsetWidth,h=hov.offsetHeight;let x=e.clientX+16,y=e.clientY+18;if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=e.clientY-h-12;hov.style.transform=`translate(${x}px,${y}px)`;}
-  function ringLeave(){hotSg=null;ringsEl.classList.remove('hovering');for(const g of segs){g.el.classList.remove('kin');g.el.style.transform='';}hov.classList.remove('show');}
-  ringsEl.addEventListener('pointermove',e=>{if(!e.target.closest('.hw-sg')){if(hotSg){hotSg=null;ringsEl.classList.remove('hovering');for(const g of segs)g.el.classList.remove('kin');hov.classList.remove('show');}}else moveRingHov(e);ringPush(e);});
+  function ringLeave(){hotSg=null;ringsEl.classList.remove('hovering');for(const g of segs){g.el.classList.remove('kin','hot');g.el.style.transform='';}hov.classList.remove('show');}
+  ringsEl.addEventListener('pointermove',e=>{if(!e.target.closest('.hw-sg')){if(hotSg){hotSg=null;ringsEl.classList.remove('hovering');for(const g of segs)g.el.classList.remove('kin','hot');hov.classList.remove('show');}}else moveRingHov(e);ringPush(e);});
   ringsEl.addEventListener('pointerleave',ringLeave);
 
   // on the last step the board is empty: the rings take its place
@@ -720,7 +738,7 @@ import Section from '../Section.astro';
     const target=stateFor(i);const f=i<0?[7,0]:BEATS[i].focus;
     const zo=i>=0&&!!BEATS[i].zoom;gridbg.classList.toggle('hide',zo);pgrid.classList.toggle('hide',zo);zcap.classList.toggle('show',zo);
     // the rings come once the tiles have closed, and go at once
-    clearTimeout(ringT);if(zo)ringT=setTimeout(()=>ringsEl.classList.add('show'),420);else{ringsEl.classList.remove('show');ringLeave();}
+    clearTimeout(ringT);if(zo)ringT=setTimeout(()=>ringsEl.classList.add('show'),420);else{ringsEl.classList.remove('show','met');ringLeave();}
     cam=zo?cam:camFor(i);applyCam();
     const bigK=i>=0?BEATS[i].big:null;for(const k in tiles)tiles[k].el.classList.toggle('big',k===bigK);if(bigK)getTile(bigK).el.classList.add('big');
     hoverOff();
