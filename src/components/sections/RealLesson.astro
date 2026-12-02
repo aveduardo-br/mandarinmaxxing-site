@@ -76,6 +76,7 @@ const steps = [
     </div>
 
     <div class="rl-stage" data-rl-stage>
+    <div class="rl-cap" data-rl-cap aria-hidden="true"></div>
     <div class="rl-notes" aria-hidden="true">
       {NOTES.map((n) => (
         <div class:list={['rl-note', n.side]} data-note={n.step} data-at={n.at}>
@@ -94,19 +95,19 @@ const steps = [
         <div class="rl-track" data-rl-track>
           <!-- 1 · Review -->
           <div class="rl-screen on" id="rl-screen-0" role="tabpanel" data-screen>
-            <div class="rl-msg">
+            <div data-cap="A part always opens with a review: one new sentence for each word of the part before. Here, buy, things and shop." class="rl-msg">
               <p><b>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</b></p>
               <p data-note-at="review"><b>Review 1 of 3</b></p>
               <p>Translate into Mandarin:<br /><span data-note-alt="review">What do you want to buy this afternoon?</span></p>
             </div>
-            <div class="rl-user" lang="zh-Hans">你今天下午想买什么？</div>
-            <div class="rl-msg">
+            <div data-cap="You answer in Mandarin, every time. There’s no multiple choice anywhere." class="rl-user" lang="zh-Hans">你今天下午想买什么？</div>
+            <div data-cap="Older words ride along: “this morning” was taught seven parts ago." class="rl-msg">
               <p><span class="ok">Right.</span></p>
               <p><b>Review 2 of 3</b></p>
               <p>Mom went shopping this morning.</p>
             </div>
-            <div class="rl-user" lang="zh-Hans" data-note-at="write">妈妈上午去买东西了。</div>
-            <div class="rl-msg">
+            <div data-cap="Typed with the Chinese keyboard: you write the sound and pick the character." class="rl-user" lang="zh-Hans" data-note-at="write">妈妈上午去买东西了。</div>
+            <div data-cap="The verdict and the next sentence come in one message, so the lesson keeps moving." class="rl-msg">
               <p><span class="ok">Right.</span></p>
               <p><b>Review 3 of 3</b></p>
               <p>This shop has tasty baozi.</p>
@@ -118,7 +119,7 @@ const steps = [
           <div class="rl-screen" id="rl-screen-1" role="tabpanel" data-screen>
             <div class="rl-msg">
               <p><span class="ok">Good.</span> Now the new words.</p>
-              <section id="mandarinmaxxing-vocab">
+              <section data-cap="Today’s new words, in a handwritten style: the shapes you’d write on paper." id="mandarinmaxxing-vocab">
                 <h2>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</h2>
                 <table>
                   <thead><tr><th scope="col">Hanzi</th><th scope="col">Pinyin</th><th scope="col">Meaning</th></tr></thead>
@@ -129,23 +130,25 @@ const steps = [
                   </tbody>
                 </table>
               </section>
+              <div class="rl-grp" data-cap="Each new word arrives inside a phrase you can say right away. Swap one word and it still works.">
               <p><b>Useful phrases</b></p>
               <div class="rl-phrases">
                 {PHRASES.map(([h, p, m], k) => (
                   <span class="zh-pair" data-note-at={k === 2 ? 'phrase' : undefined}><b class="zh" lang="zh-Hans">{h}</b><i>{p}</i><span>{m}</span></span>
                 ))}
               </div>
+              </div>
             </div>
           </div>
 
           <!-- 3 · Practice -->
           <div class="rl-screen" id="rl-screen-2" role="tabpanel" data-screen>
-            <div class="rl-msg">
+            <div data-cap="Round 1 is translation, with sentences that grow. Rounds 2 and 3 ask about you and set up situations." class="rl-msg">
               <p><b>Round 1 · 5 of 5</b></p>
               <p>Apples are too expensive, I won’t buy them.</p>
             </div>
-            <div class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
-            <div class="rl-msg">
+            <div data-cap="One thing is missing here: 太 needs 了 at the end." class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
+            <div data-cap="A correction quotes what you wrote, names the one thing to change, then gives the sentence fixed." class="rl-msg">
               <p>Close. You wrote:</p>
               <p class="rl-quote" lang="zh-Hans" data-note-at="fix">苹果太贵，我不买了。</p>
               <p data-note-alt="fix"><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
@@ -153,6 +156,7 @@ const steps = [
             </div>
             <div class="rl-msg">
               <p><span class="ok">Right.</span> Now a listening exercise.</p>
+              <div class="rl-grp" data-cap="A short story in a native voice, made only of words you’ve met. The script stays hidden until you answer.">
               <p data-note-at="talk"><b>Audio 1 · Buying apples</b></p>
               <div class="rl-audio" data-rl-audio>
                 <button class="rl-play" type="button" aria-label="Play the clip" data-rl-play>
@@ -166,12 +170,15 @@ const steps = [
                 <span class="rl-time" data-rl-total>0:14</span>
                 <audio preload="none" src="/audio/lesson-13-apples.mp3" data-rl-clip></audio>
               </div>
+              </div>
+              <div class="rl-grp" data-cap="The questions come before the clip, so you know what to listen for.">
               <p>Listen, then answer all three:</p>
               <ol class="rl-qs">
                 <li>Why didn’t the speaker buy apples in the morning?</li>
                 <li>Where did they buy them in the end, and how many?</li>
                 <li>What is the plan for tonight?</li>
               </ol>
+              </div>
             </div>
           </div>
         </div>
@@ -272,6 +279,52 @@ const steps = [
   /* the floating notes: black labels like the ones in section 04, a little larger, over the window's edge */
   .rl-stage {
     position: relative;
+  }
+  /* Hovering a piece of the conversation: it stays lit, the rest of the screen dims, and a caption says
+     what it is. The notes over the window's edge step back meanwhile. */
+  .rl-grp {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rl-screen > .rl-user,
+  .rl-screen > .rl-skip,
+  .rl-screen > .rl-msg > * {
+    transition: opacity 0.2s ease;
+  }
+  .rl-screen.hov > .rl-user,
+  .rl-screen.hov > .rl-skip,
+  .rl-screen.hov > .rl-msg > * {
+    opacity: 0.28;
+  }
+  .rl-screen.hov > .rl-user.hot,
+  .rl-screen.hov > .rl-msg.hot > *,
+  .rl-screen.hov > .rl-msg > .hot {
+    opacity: 1;
+  }
+  .rl-cap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    max-width: 300px;
+    padding: 6px 10px;
+    background: #000;
+    color: var(--text);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .rl-cap.show {
+    opacity: 1;
+  }
+  .rl-notes {
+    transition: opacity 0.2s ease;
+  }
+  .rl-stage.hovering .rl-notes {
+    opacity: 0.15;
   }
   .rl-notes {
     position: absolute;
@@ -737,6 +790,49 @@ const steps = [
 <script>
   const root = document.querySelector<HTMLElement>('[data-rl]');
   if (root) {
+    // captions: hovering (or tapping) a piece with data-cap lights it, dims the rest of its screen and
+    // shows its caption just above it, or below when there is no room above
+    {
+      const stageEl = root.querySelector<HTMLElement>('[data-rl-stage]')!;
+      const viewEl = root.querySelector<HTMLElement>('[data-rl-view]')!;
+      const capEl = root.querySelector<HTMLElement>('[data-rl-cap]')!;
+      let hotEl: HTMLElement | null = null;
+      const hideCap = () => {
+        if (!hotEl) return;
+        hotEl.classList.remove('hot');
+        hotEl.closest('[data-screen]')?.classList.remove('hov');
+        hotEl = null;
+        stageEl.classList.remove('hovering');
+        capEl.classList.remove('show');
+      };
+      const showCap = (el: HTMLElement) => {
+        if (hotEl === el) return;
+        hideCap();
+        hotEl = el;
+        el.classList.add('hot');
+        el.closest('[data-screen]')?.classList.add('hov');
+        stageEl.classList.add('hovering');
+        capEl.textContent = el.dataset.cap ?? '';
+        const sr = stageEl.getBoundingClientRect();
+        const vr = viewEl.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const w = capEl.offsetWidth;
+        const h = capEl.offsetHeight;
+        // the learner's messages sit on the right: their caption lines up with their right edge
+        let left = el.classList.contains('rl-user') ? r.right - sr.left - w : r.left - sr.left;
+        left = Math.max(8, Math.min(left, sr.width - w - 8));
+        const above = r.top - h - 8;
+        const top = above >= vr.top + 4 ? above - sr.top : r.bottom - sr.top + 8;
+        capEl.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`;
+        capEl.classList.add('show');
+      };
+      root.querySelectorAll<HTMLElement>('[data-cap]').forEach((el) => {
+        el.addEventListener('pointerenter', () => showCap(el));
+        el.addEventListener('pointerleave', hideCap);
+      });
+      root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', hideCap));
+      addEventListener('scroll', hideCap, { passive: true });
+    }
     // the listening clip of the Practice screen: play and pause, a line of progress you can click, the time
     const box = root.querySelector<HTMLElement>('[data-rl-audio]');
     const clip = root.querySelector<HTMLAudioElement>('[data-rl-clip]');
