@@ -272,7 +272,7 @@ const steps = [
     gap: 2px;
     width: max-content;
     opacity: 0;
-    transform: scale(0);
+    transform: scaleX(0);
     transform-origin: 50% 50%;
     transition:
       transform 0.5s cubic-bezier(0.65, 0, 0.35, 1),
@@ -283,11 +283,11 @@ const steps = [
   }
   .rl-note.show {
     opacity: 1;
-    transform: scale(1);
+    transform: scaleX(1);
   }
   .rl-note.hide {
     opacity: 0;
-    transform: scale(1);
+    transform: scaleX(1);
     transition: opacity 0.2s ease;
   }
   .rl-note span {
@@ -330,18 +330,22 @@ const steps = [
     fill: none;
     stroke: #fff;
     stroke-width: 10;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+    stroke-linecap: butt;
   }
   .rl-arrow .head {
     opacity: 0;
-    transition: opacity 0.2s ease 0.6s;
   }
   .rl-arrow.draw .trim {
     stroke-dashoffset: 0 !important;
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1);
   }
   .rl-arrow.draw .head {
     opacity: 1;
+    transition: opacity 0.2s ease 0.6s;
+  }
+  .rl-arrow.instant .trim,
+  .rl-arrow.instant .head {
+    transition: none;
   }
   .rl-arrow.hide {
     opacity: 0;
@@ -790,6 +794,15 @@ const steps = [
       return out;
     };
     let inView = false;
+    // put the notes of the step on show back in place, already open, with no animation (after a resize)
+    const relayout = () => {
+      if (shownFor !== cur || !notes.some((n) => n.classList.contains('show'))) return;
+      noteRun++;
+      placeNotes(cur).forEach(({ n, svg }) => {
+        n.classList.add('show');
+        svg.classList.add('instant', 'draw');
+      });
+    };
     let shownFor = -1;
     const showNotes = (i: number, delay: number) => {
       if (!inView) return;
@@ -825,6 +838,7 @@ const steps = [
       screens.forEach((s, k) => s.classList.toggle('on', k === i));
       if (!instant) showNotes(i, 650);
       else if (shownFor !== i) showNotes(i, 0);
+      else relayout();
       btns.forEach((b, k) => {
         b.classList.toggle('on', k === i);
         b.setAttribute('aria-selected', String(k === i));
@@ -866,12 +880,8 @@ const steps = [
     fit();
     new IntersectionObserver(
       (e) => {
-        const was = inView;
         inView = e[0].isIntersecting;
-        if (inView && !was) {
-          shownFor = -1;
-          showNotes(cur, 250);
-        }
+        if (inView && shownFor !== cur) showNotes(cur, 250);
       },
       { threshold: 0.4 },
     ).observe(view);
@@ -888,8 +898,7 @@ const steps = [
         fit();
         if (window.innerWidth !== lastW) {
           lastW = window.innerWidth;
-          shownFor = -1;
-          showNotes(cur, 0);
+          relayout();
         }
       });
     });
