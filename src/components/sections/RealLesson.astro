@@ -387,6 +387,11 @@ const steps = [
     background: #181818;
     border: 1px solid var(--outline);
     border-radius: 16px;
+    /* a frame around the window, as around the cards of the Claude app: a faint see-through band and,
+       outside it, a slightly lighter hairline. Drawn as shadows, so its corners follow the window's. */
+    box-shadow:
+      0 0 0 6px rgb(255 255 255 / 0.04),
+      0 0 0 7px rgb(255 255 255 / 0.1);
     overflow: clip;
     display: flex;
     flex-direction: column;
