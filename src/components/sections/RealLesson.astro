@@ -2,6 +2,8 @@
 // Section 02 — "A real lesson". A Claude chat window, already open, showing one real part of the course:
 // HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4 (pace 5), written from the skill's own brief
 // (course.py part) and checked with check_plan.py: every character is a word the learner has met.
+// The part has seven new words; the demo shows five of them (钱 块 贵 太 便宜) so the screen has room, and no
+// line uses the two left out (一点儿, 可以).
 // The chat never scrolls and nothing is typed. It is cut into three screens, one per step of the skill:
 // Review (last part's words in new sentences), Learn (the vocabulary table and useful phrases) and
 // Practice (a correction from round 1 and the conversation that closes round 3). Each screen is already
@@ -21,13 +23,11 @@ const VOCAB = [
   ['贵', 'guì', 'expensive'],
   ['太', 'tài', 'too'],
   ['便宜', 'piányi', 'cheap'],
-  ['一点儿', 'yìdiǎnr', 'a little'],
-  ['可以', 'kěyǐ', 'can, may'],
 ];
 const PHRASES = [
   ['多少钱？', 'Duōshao qián?', 'How much is it?'],
   ['太贵了！', 'Tài guì le!', 'It’s too expensive! (swap 贵)'],
-  ['便宜一点儿，可以吗？', 'Piányi yìdiǎnr, kěyǐ ma?', 'Can you make it a bit cheaper?'],
+  ['这个很便宜。', 'Zhège hěn piányi.', 'This one is cheap.'],
 ];
 const vocabJs = `https://cdn.jsdelivr.net/gh/aveduardo-br/mandarinmaxxing@${SKILL_VERSION.replace(/^v?/, 'v')}/skills/mandarinmaxxing/web/vocab.js`;
 
@@ -59,6 +59,11 @@ const steps = [
     </div>
 
     <div class="rl-win">
+      <div class="rl-bar" aria-hidden="true">
+        <span class="rl-dots"><i></i><i></i><i></i></span>
+        <span class="rl-title">Mandarin · Lesson 13 <svg viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5" /></svg></span>
+        <span class="rl-share"><svg viewBox="0 0 16 16"><path d="M8 10V2.5M5 5.5 8 2.5l3 3M3.5 8.5v4.5h9V8.5" /></svg>Share</span>
+      </div>
       <div class="rl-view" data-rl-view>
         <div class="rl-track" data-rl-track>
           <!-- 1 · Review -->
@@ -126,9 +131,9 @@ const steps = [
               <p>At a fruit stand. You want apples, but not at any price.</p>
               <span class="zh-pair"><b class="zh" lang="zh-Hans">一个五块钱。</b><i>Yí ge wǔ kuài qián.</i></span>
             </div>
-            <div class="rl-user" lang="zh-Hans">太贵了！便宜一点儿，可以吗？</div>
+            <div class="rl-user" lang="zh-Hans">太贵了！三块钱，好吗？</div>
             <div class="rl-msg">
-              <span class="zh-pair"><b class="zh" lang="zh-Hans">可以，四块钱一个。你要几个？</b><i>Kěyǐ, sì kuài qián yí ge. Nǐ yào jǐ ge?</i></span>
+              <span class="zh-pair"><b class="zh" lang="zh-Hans">好，三块钱一个。你要几个？</b><i>Hǎo, sān kuài qián yí ge. Nǐ yào jǐ ge?</i></span>
             </div>
           </div>
         </div>
@@ -234,6 +239,58 @@ const steps = [
     display: flex;
     flex-direction: column;
   }
+  /* a simplified Claude window bar: the three window dots (grey), the chat's title, Share */
+  .rl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid #262626;
+    color: #b4b4b4;
+    font-family: var(--f-body);
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .rl-dots {
+    display: flex;
+    gap: 7px;
+    flex: 1 1 0;
+  }
+  .rl-dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #3a3a3a;
+  }
+  .rl-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ececec;
+    white-space: nowrap;
+  }
+  .rl-share {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .rl-bar svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rl-share svg {
+    width: 14px;
+    height: 14px;
+  }
   .rl-view {
     position: relative;
     overflow: hidden;
@@ -246,8 +303,8 @@ const steps = [
     color: #ececec;
     font-family: var(--f-body);
     font-weight: 400;
-    font-size: 16px;
-    line-height: 25px;
+    font-size: 15px;
+    line-height: 22px;
   }
   /* one screen = one step; each is as tall as the window, its messages at the bottom like a chat */
   .rl-screen {
@@ -255,8 +312,8 @@ const steps = [
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 18px;
-    padding: 28px 32px 20px;
+    gap: 14px;
+    padding: 24px 32px 16px;
     opacity: 0.2;
     transition: opacity 0.6s ease;
   }
@@ -266,7 +323,7 @@ const steps = [
   .rl-msg {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
   }
   .rl-msg p {
     margin: 0;
@@ -291,11 +348,11 @@ const steps = [
     flex-direction: column;
   }
   .rl .zh-pair i {
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 14px;
+    line-height: 20px;
   }
   .rl .ok {
-    color: var(--ok);
+    color: inherit;
   }
   .rl-quote {
     border-left: 3px solid #3a3a3a;
@@ -306,9 +363,9 @@ const steps = [
     align-self: flex-end;
     max-width: 80%;
     background: #242424;
-    border-radius: 18px;
-    padding: 10px 18px;
-    line-height: 24px;
+    border-radius: 16px;
+    padding: 8px 16px;
+    line-height: 22px;
   }
   .rl-skip {
     margin: 0;
@@ -327,8 +384,8 @@ const steps = [
     gap: 16px;
   }
   .rl-phrases .zh-pair span {
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 14px;
+    line-height: 20px;
     color: #d0d0d0;
   }
   /* the course's table (vocab.js gives it its look), with tighter rows than in a lesson */
@@ -416,12 +473,23 @@ const steps = [
       display: none;
     }
     .rl-track {
-      font-size: 15px;
-      line-height: 22px;
+      font-size: 14px;
+      line-height: 21px;
     }
     .rl-screen {
-      gap: 14px;
-      padding: 20px 16px 14px;
+      gap: 12px;
+      padding: 18px 16px 12px;
+    }
+    .rl-share {
+      display: none;
+    }
+    .rl-dots {
+      flex: none;
+    }
+    .rl-title {
+      flex: 1;
+      justify-content: center;
+      padding-right: 47px;
     }
     .rl-phrases {
       grid-template-columns: 1fr;
