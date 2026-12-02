@@ -74,16 +74,16 @@ const data = { digits: DIGITS, levels, info, muted: MUTED };
 
 <Section id="course" num="05" title="Your course" head="Your level," sub="your pace.">
   <p class="prose">
-    The course is yours. Nobody studies at the same speed, so the course doesn’t have one. Set your level and your
-    pace below and see how long yours would be.
+    The course is yours. Nobody studies at the same speed, so the course doesn’t have one. A lighter pace
+    means more days with fewer new words in each. The words are the same either way.
   </p>
 
   <div class="board" data-course={JSON.stringify(data)} data-start={START}>
-    <div class="tile-tag top">Lessons</div>
+    <div class="tile-tag top">Days</div>
     <!-- easter egg: HSK 3 at three words a lesson is 168 lessons, and 168 (yī liù bā) sounds like 一路发,
          "prosper all the way": a well-known lucky number -->
     <div class="tile-tag lucky" data-lucky hidden><span lang="zh-Hans">一路发</span> · 168 sounds like “prosper all the way”. A lucky number.</div>
-    <div class="num" data-num role="img" aria-label={`${MAPPED[START]} lessons`}></div>
+    <div class="num" data-num role="img" aria-label={`${MAPPED[START]} days`}></div>
     <div class="controls">
       <div class="mod">
         <div class="tile-label">HSK</div>
@@ -93,9 +93,9 @@ const data = { digits: DIGITS, levels, info, muted: MUTED };
         <p>Start at 1, or at the level you already reached.</p>
       </div>
       <div class="mod">
-        <div class="tile-label">Words / lesson</div>
-        <div class="tiles" role="group" aria-label="New words a lesson" data-pace-group>
-          {paces.map((p) => <button class="st" type="button" data-cuelume-select data-pace={p.key} data-zh={p.zh} aria-pressed={p.key === START ? 'true' : 'false'} aria-label={`${p.words} new words a lesson`} />)}
+        <div class="tile-label">Words / day</div>
+        <div class="tiles" role="group" aria-label="New words a day" data-pace-group>
+          {paces.map((p) => <button class="st" type="button" data-cuelume-select data-pace={p.key} data-zh={p.zh} aria-pressed={p.key === START ? 'true' : 'false'} aria-label={`${p.words} new words a day`} />)}
         </div>
         <p>Three is light, five is recommended, seven is intense.</p>
       </div>
@@ -108,7 +108,7 @@ const data = { digits: DIGITS, levels, info, muted: MUTED };
               <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.25"></circle><path d="M7 6.2v3.6M7 4.2v.01"></path></svg>
             </button>
             <span class="pinfo-pop" id="pace-info" role="tooltip">
-              HSK 5 and 6 aren’t mapped into situations yet, so the skill doesn’t offer them for now. This count
+              HSK 5 and 6 aren’t mapped into lessons yet, so the skill doesn’t offer them for now. This count
               is an estimate of what they will be.
             </span>
           </span>
@@ -552,10 +552,10 @@ const data = { digits: DIGITS, levels, info, muted: MUTED };
       // the same sentence for every level; for HSK 5 and 6 the orange (i) says the count is an estimate
       const date = dateOf(next.n, true);
       const words = D.levels[level - 1].words.toLocaleString('en-US');
-      sayEl.innerHTML = `${next.n} lessons to cover all ${words} words of HSK ${level}. One a day, that’s <b>${date}</b>.`;
+      sayEl.innerHTML = `${next.n} parts, one a day, to cover all ${words} words of HSK ${level}. Start today and that’s <b>${date}</b>.`;
       pinfo.hidden = mapped;
       if (mapped) pinfo.classList.remove('open');
-      num.setAttribute('aria-label', `${mapped ? '' : 'about '}${next.n} lessons`);
+      num.setAttribute('aria-label', `${mapped ? '' : 'about '}${next.n} days`);
       fitBoard(next.n);
     }
 

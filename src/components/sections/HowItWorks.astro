@@ -18,10 +18,10 @@
 import Section from '../Section.astro';
 ---
 
-<Section id="how" num="04" title="How a lesson is built" head="What happens" sub="inside a lesson.">
+<Section id="how" num="04" title="Behind a lesson" head="Four ideas" sub="behind every lesson.">
   <p class="prose">
-    One tile is one word. Scroll and watch a lesson put itself together, piece by piece. Hover any tile to see what it
-    means.
+    The lesson above wasn’t put together at random. Four ideas decide which words show up, and when. Here they are on
+    that same day of study, one tile per character.
   </p>
 
   <div class="hw" data-how>
@@ -34,7 +34,7 @@ import Section from '../Section.astro';
         <div class="hw-grid" data-hw="grid"></div>
         <div class="hw-board" data-hw="board"><div class="hw-tags" data-hw="tags"></div></div>
         <div class="hw-rings" data-hw="rings"></div>
-        <div class="hw-zcap" data-hw="zcap"><span class="e">HSK 1 · 22 situations · 58 lessons</span></div>
+        <div class="hw-zcap" data-hw="zcap"><span class="e">HSK 1 · 22 lessons · 58 parts</span></div>
       </div>
     </div>
   </div>
@@ -468,7 +468,7 @@ import Section from '../Section.astro';
   const COL={orange:['#F07A42','#161616'],off:['#1E1E1E','#8A8A8A'],blue:['#8DB2BF','#161616'],olive:['#A9AB6A','#161616'],ochre:['#DBB260','#161616'],
    r0:['#F8D3BC','#161616'],r1:['#F6C1A2','#161616'],r2:['#F4AE87','#161616'],r3:['#F29C6E','#161616'],r4:['#F18B58','#161616'],r5:['#F07A42','#161616'],r6:['#6B3620','#D99B7C']};
   const GAP={line:'#5A5A5A',orange:'#F07A42',white:'#6A6A6A'};
-  const SEC=[['01','Chunks','#F07A42'],['02','Last lesson comes back','#F07A42'],['03','Spaced review','#F07A42'],['04','One situation at a time','#F07A42']];
+  const SEC=[['01','Chunks','#F07A42'],['02','Last time’s words come back','#F07A42'],['03','Spaced review','#F07A42'],['04','One situation at a time','#F07A42']];
   // what each word means, for the hover tag
   const WORDS=[
    [['0,0','1,0'],'那个','That'],[['2,0'],'店','Shop'],[['3,0'],'的','’s · links the two words'],[['4,0','5,0'],'东西','Things'],
@@ -483,7 +483,7 @@ import Section from '../Section.astro';
 
   // each beat: sec, text, focus cell, set (cells that change from the previous beat), tags
   const BEATS=[
-   {sec:0,text:'Every lesson starts from a new word. Today it is <span class="hi">贵</span>, <span class="hi">expensive</span>.',focus:[7,0],
+   {sec:0,text:'Take one new word from today: <span class="hi">贵</span>, <span class="hi">expensive</span>.',focus:[7,0],
     set:{'7,0':['贵','orange']},
     tags:[{c:7.5,b:-0.14,e:'New word'},{c:7.5,y:1.14,m:'“Expensive”'}]},
    {sec:0,text:'It never comes alone. Two more words close around it and make a ready-made phrase you can say right away: <span class="hi">too expensive!</span>',focus:[7,0],
@@ -492,26 +492,26 @@ import Section from '../Section.astro';
    {sec:0,text:'Swap the word in the middle and the phrase still works. <span class="hi">One frame, many sentences.</span>',focus:[7,0],cycle:true,
     set:{'7,0':['贵','orange'],'6,0':['太','off'],'8,0':['了','off']},
     tags:[{c:7.5,b:-0.14,e:'Chunk'},{c:7.5,y:1.14,m:'“Too expensive!”',id:'cyc'}]},
-   {sec:1,text:'Then the lesson builds a longer sentence around the chunk, and <span class="hi">leaves gaps</span>.',focus:[5,0],
+   {sec:1,text:'Then the practice builds a longer sentence around the chunk, and <span class="hi">leaves gaps</span>.',focus:[5,0],
     set:{'7,0':['贵','off'],'0,0':['那','off'],'1,0':['个','off'],'3,0':['的','off'],'2,0':['','gap:orange'],'4,0':['','gap:orange'],'5,0':['','gap:orange']},
     tags:[{c:4.5,b:-0.14,e:'Today’s sentence · three gaps'},{c:4.5,y:1.14,m:'“That <span class="w">shop</span>’s <span class="w">things</span> are too expensive.”'}]},
-   {sec:1,text:'The gaps are filled with the words from <span class="hi">the lesson before</span>. They don’t get a recap, they go straight back to work.',focus:[3,0],
+   {sec:1,text:'The gaps are filled with the words from <span class="hi">the part before</span>. They don’t get a recap, they go straight back to work.',focus:[3,0],
     set:{'2,0':['店','orange'],'4,0':['东','orange'],'5,0':['西','orange']},
-    tags:[{c:4.5,b:-0.14,e:'Filled from last lesson'},{c:4.5,y:1.14,m:'“That <span class="w">shop</span>’s <span class="w">things</span> are too expensive.”',filled:true}]},
+    tags:[{c:4.5,b:-0.14,e:'Filled from the part before'},{c:4.5,y:1.14,m:'“That <span class="w">shop</span>’s <span class="w">things</span> are too expensive.”',filled:true}]},
    {sec:2,text:'Older words hook on too. <span class="hi">Fruit</span>, from lesson 12, comes back in a new sentence that crosses today’s new word. <span class="hi">Hover a word.</span>',focus:[7,0],
     set:{'2,0':['店','off'],'4,0':['东','off'],'5,0':['西','off'],'7,0':['贵','orange'],'7,-1':['很','orange'],'7,-2':['果','orange'],'7,-3':['水','orange']},
     tags:[{r:6.86,y:-3,m:'“Fruit is very expensive.”'},{r:6.86,y:-2.2,e:'Back from lesson 12',for:'7,-3'}]},
-   {sec:2,text:'They return on a schedule, <span class="hi">3, 7, 14, 30 and 60 lessons later</span>, just as they start to fade.',focus:[2,0],
+   {sec:2,text:'They return on a schedule: each part reaches back to the words of <span class="hi">3, 7, 14, 30 and 60 parts ago</span>.',focus:[2,0],
     set:{'7,0':['贵','off'],'7,-1':['很','off'],'7,-2':['果','off'],'7,-3':['水','off'],'2,0':['店','orange'],'2,1':['里','orange'],'2,2':['有','orange'],'2,3':['茶','orange']},
     tags:[{x:3.14,y:1.14,m:'“The shop has tea.”'},{x:3.14,y:3.2,e:'Back from lesson 7',for:'2,3'}]},
-   {sec:3,text:'Step back. Today’s sentence belongs to one moment: <span class="hi">shopping and paying</span>, one of 22 situations in HSK 1.',focus:[4,0],
+   {sec:3,text:'Step back. Today’s sentence belongs to one moment: <span class="hi">shopping and paying</span>, one of the 22 lessons of HSK 1.',focus:[4,0],
     set:{'2,1':['里','off'],'2,2':['有','off'],'2,3':['茶','off'],'0,0':['那','orange'],'1,0':['个','orange'],'2,0':['店','orange'],'3,0':['的','orange'],'4,0':['东','orange'],'5,0':['西','orange'],'6,0':['太','orange'],'7,0':['贵','orange'],'8,0':['了','orange']},
-    tags:[{x:0,b:-0.14,e:'One situation · shopping and paying'},{x:3.14,y:1.14,m:'“That shop’s things are too expensive.”'}]},
-   {sec:3,text:'A situation takes four lessons. <span class="hi">Today is part 2</span>, and it adds the words for asking for a better price.',focus:[2,2],
+    tags:[{x:0,b:-0.14,e:'Lesson 13 · shopping and paying'},{x:3.14,y:1.14,m:'“That shop’s things are too expensive.”'}]},
+   {sec:3,text:'This lesson takes four parts. <span class="hi">Today is part 2</span>, and it adds the words for asking for a better price.',focus:[2,2],
     set:{'0,0':['那','off'],'1,0':['个','off'],'2,0':['店','off'],'3,0':['的','off'],'4,0':['东','off'],'5,0':['西','off'],'6,0':['太','off'],'7,0':['贵','off'],'8,0':['了','off'],
          '1,2':['没','orange'],'2,2':['有','orange'],'3,2':['便','orange'],'4,2':['宜','orange'],'5,2':['的','orange'],'6,2':['吗','orange']},
     tags:[{x:3.14,b:1.86,e:'Part 2 · today'},{x:3.14,y:3.14,m:'“Don’t you have a cheaper one?”'}]},
-   {sec:3,text:'Now the whole level. Each piece is a lesson like this one, 58 in all, running from your first words in the middle to what is still ahead at the edge. <span class="hi">Hover a piece.</span>',focus:[4,1],zoom:true,
+   {sec:3,text:'Now the whole level. Each piece is one part, a day of study like this one, 58 in all, running from your first words in the middle to what is still ahead at the edge. <span class="hi">Hover a piece.</span>',focus:[4,1],zoom:true,
     set:{},
     tags:[]}
   ];
@@ -628,7 +628,7 @@ import Section from '../Section.astro';
         el.setAttribute('class','hw-sg');
         st.setProperty('--ux',ux.toFixed(3));st.setProperty('--uy',uy.toFixed(3));
         st.setProperty('--d',(ri*70+k*9)+'ms');st.setProperty('--ft',(2.6+((k*7+ri*3)%5)*.5)+'s');st.setProperty('--fd',-((k*13+ri*5)%9)*.4+'s');
-        const sg={el,x,y,ux,uy,sn,part,st:idx===TODAY?'Today’s lesson':idx<TODAY?'Learned':'Still ahead'};
+        const sg={el,x,y,ux,uy,sn,part,st:idx===TODAY?'Today’s part':idx<TODAY?'Learned':'Still ahead'};
         el.addEventListener('pointerenter',e=>ringHover(sg,e));el.addEventListener('pointerdown',e=>ringHover(sg,e));
         el.append(path,tx);svg.appendChild(el);segs.push(sg);
       }
@@ -645,7 +645,7 @@ import Section from '../Section.astro';
   }
   function ringHover(g,e){
     hotSg=g;ringsEl.classList.add('hovering');for(const x of segs)x.el.classList.toggle('kin',x.sn===g.sn);
-    hov.innerHTML=`<span class="e">Situation ${g.sn} · lesson ${g.part} of ${PARTS[g.sn-1]}</span><span class="m">${SITS[g.sn-1]}</span><span class="e">${g.st}</span>`;
+    hov.innerHTML=`<span class="e">Lesson ${g.sn} · part ${g.part} of ${PARTS[g.sn-1]}</span><span class="m">${SITS[g.sn-1]}</span><span class="e">${g.st}</span>`;
     hov.classList.add('show');ringPush(e);moveRingHov(e);
   }
   function moveRingHov(e){const w=hov.offsetWidth,h=hov.offsetHeight;let x=e.clientX+16,y=e.clientY+18;if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=e.clientY-h-12;hov.style.transform=`translate(${x}px,${y}px)`;}

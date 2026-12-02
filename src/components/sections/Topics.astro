@@ -113,10 +113,10 @@ const levelData = LEVELS.map((L) => ({
 const stripData = levelData[0].topics.map((t) => t.strip);
 ---
 
-<Section id="topics" num="03" title="Situations, not chapters" head="Grouped by the moment" sub="you’d use them.">
+<Section id="topics" num="02" title="Situations, not chapters" head="Grouped by the moment" sub="you’d use them.">
   <p class="prose">
     If you study with the HSK Standard Course, the textbook series made for the test, the words come chapter by
-    chapter, around each chapter’s grammar. A lesson can look like this:
+    chapter, around each chapter’s grammar. One of its lessons can look like this:
   </p>
   <div class="book">
     <div class="book-head">
@@ -155,12 +155,13 @@ const stripData = levelData[0].topics.map((t) => t.strip);
     <p class="book-note">What ties them together is the chapter’s grammar, not a moment where you’d use them.</p>
   </div>
   <p class="prose">
-    Here the same words are grouped by the moment you’d use them.
+    Here a lesson is a situation: the words you’d need in one moment, learned together. Neither order is wrong. The
+    book’s follows the grammar, this one follows the conversation. Ten lessons from each level, as an example:
   </p>
 
   <!-- outside .topics-wrap, whose overflow clip would cut the examples tag. The level switch: HSK in black tiles, the level in an orange one; a click shows the next level -->
   <div class="lvl">
-    <span class="label lvl-tag" data-lvl-note data-text="HSK 5 and 6: mapped by the skill as you start" hidden aria-hidden="true"></span>
+    <span class="label lvl-tag" data-lvl-note data-text="HSK 5 and 6: examples, not mapped yet" hidden aria-hidden="true"></span>
     <button class="lvl-btn" type="button" data-lvl data-cuelume-select aria-label="HSK 1. Show the next level">
       <span class="lt" aria-hidden="true">H</span><span class="lt" aria-hidden="true">S</span><span class="lt" aria-hidden="true">K</span><span class="lt lt-num" data-lvl-num aria-hidden="true">1</span>
       <span class="lvl-hint" aria-hidden="true">Next level →</span>
@@ -1004,7 +1005,7 @@ const stripData = levelData[0].topics.map((t) => t.strip);
     const h = hover === active ? -1 : hover;
     const span = (cls: string, text: string) => `<span class="${cls}">${text}</span>`;
     const head = (d: (typeof data)[number], cls: string) =>
-      `${span(cls, String(d.inBook))} of this situation’s ${d.count} words are in the textbooks.`;
+      `${span(cls, String(d.inBook))} of this lesson’s ${d.count} words are in the textbooks.`;
 
     // a word of the open topic: its square lights up, the rest of the topic dims. The first line
     // stays; only the second one changes to the word.
@@ -1039,7 +1040,7 @@ const stripData = levelData[0].topics.map((t) => t.strip);
     } else {
       // the hovered situation if there is one, otherwise the open one
       const d = data[h < 0 ? active : h];
-      lines(head(d, h < 0 ? 'w' : 'o'), span('dim', `Spread over ${les(d.lessons.length)} in the books. Here they’re one situation.`), back);
+      lines(head(d, h < 0 ? 'w' : 'o'), span('dim', `Spread over ${les(d.lessons.length)} in the books. Here they’re one lesson.`), back);
     }
   }
   render();
@@ -1261,7 +1262,7 @@ const stripData = levelData[0].topics.map((t) => t.strip);
     turnNum();
     lvlBtn.setAttribute('aria-label', `HSK ${level}. Show the next level`);
     setNote(!L.mapped);
-    lvlLive.textContent = `HSK ${level}: ${L.topics.map((t) => t.name).join(', ')}.${L.mapped ? '' : ' Examples: the skill builds the map for this level when you start it.'}`;
+    lvlLive.textContent = `HSK ${level}: ${L.topics.map((t) => t.name).join(', ')}.${L.mapped ? '' : ' Examples: this level is not mapped yet.'}`;
     items.forEach((it, i) => swapRow(it, L.topics[i], DUR + i * ROW_STEP, gen));
   }
   lvlBtn.addEventListener('click', () => setLevel((level % levels.length) + 1));

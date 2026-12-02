@@ -4,6 +4,15 @@ Norte para o texto do site e da skill. Primeira versão em 12/11/2026; reescrito
 
 Leia junto: `docs/research.md` (pesquisa e fontes), `docs/ladrilhos.md` (identidade visual) e, no repositório da skill, o `README.md` e a seção "Como a skill funciona hoje" do `HANDOFF.md` (o que a skill faz de verdade).
 
+## Revisão de 02/12/2026 (vale sobre o que estiver abaixo quando houver conflito)
+
+- **Ordem das seções:** Hero, 01 What it is, 02 Situations, not chapters, 03 A real lesson, 04 Behind a lesson (antes "How a lesson is built"), 05 Your course, 06 Install, FAQ, Sources.
+- **Vocabulário: o site usa os termos da skill.** Uma *lesson* é uma situação ("Lesson 13 · Shopping and paying"); a sessão do dia é uma *part*. "Situation" continua valendo para descrever do que a lesson trata, não como unidade. Na seção 05 o número grande é a quantidade de parts, com a etiqueta "Days". A tabela "Vocabulário do site" abaixo está superada.
+- **Tom: projeto, não empresa.** A ideia de comunidade aparece poucas vezes e de forma concreta ("The maps are public", "say so on GitHub and it gets fixed"). Primeira pessoa no hero e no FAQ; a 01 explica a skill em voz neutra.
+- **Dois métodos, uma lista.** Falar do HSK padrão e do mandarinmaxxing como dois métodos para as mesmas palavras; os níveis se correspondem (HSK 1 aqui = as 300 palavras do HSK 1 oficial). Dizer "nível" ou "lista oficial", não "livro": os livros HSK Standard Course seguem o HSK 2.0 e têm menos palavras por nível.
+- **A 03 mostra a sequência da aula; a 04 explica as ideias por trás** (chunks, a part anterior volta, revisão espaçada, uma situação por vez). Não descrever a interface no texto.
+- Copy desta rodada publicada direto na main, aguardando o retorno do Eduardo seção por seção.
+
 ## Objetivo
 
 Ajudar quem quer conversar no dia a dia a estudar o vocabulário do HSK numa ordem que faça sentido para conversar, sem sair do HSK.
