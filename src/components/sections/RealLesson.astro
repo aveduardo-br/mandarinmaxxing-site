@@ -46,6 +46,8 @@ const NOTES = [
   { step: 2, side: 'r', at: 'talk', label: 'Listening', text: 'A short clip in a native voice, made only of words you’ve met. Optional.' },
 ];
 
+// the clip's waveform: 56 peaks measured from the mp3 itself (percent of the tallest)
+const WAVE = [57, 68, 55, 49, 76, 51, 72, 64, 8, 44, 56, 60, 52, 64, 50, 59, 32, 47, 76, 33, 45, 45, 8, 59, 79, 25, 8, 8, 100, 66, 85, 73, 52, 49, 68, 10, 20, 69, 60, 50, 38, 45, 38, 8, 94, 60, 55, 8, 8, 64, 78, 92, 75, 52, 39, 38];
 const steps = [
   { title: 'Review', desc: 'Last time’s words come back in new sentences.' },
   { title: 'Learn', desc: 'A few new words, and phrases that use them.' },
@@ -149,16 +151,19 @@ const steps = [
               <p data-note-alt="fix"><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
               <span class="zh-pair"><b class="zh" lang="zh-Hans">苹果太贵了，我不买了。</b><i>Píngguǒ tài guì le, wǒ bù mǎi le.</i></span>
             </div>
-            <p class="rl-skip">· · ·  after round 3, listening  · · ·</p>
             <div class="rl-msg">
+              <p><span class="ok">Right.</span> Now a listening exercise.</p>
               <p data-note-at="talk"><b>Audio 1 · Buying apples</b></p>
               <div class="rl-audio" data-rl-audio>
                 <button class="rl-play" type="button" aria-label="Play the clip" data-rl-play>
-                  <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>
+                  <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 1.8v8.4l7-4.2z" /></svg>
                   <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9h-2.5zM7 1.5h2.5v9h-2.5z" /></svg>
                 </button>
-                <div class="rl-bar2" data-rl-seek><i data-rl-fill></i></div>
                 <span class="rl-time" data-rl-time>0:00</span>
+                <div class="rl-wave" data-rl-seek aria-hidden="true">
+                  {WAVE.map((h) => <i style={`height:${h}%`} />)}
+                </div>
+                <span class="rl-time" data-rl-total>0:14</span>
                 <audio preload="none" src="/audio/lesson-13-apples.mp3" data-rl-clip></audio>
               </div>
               <p>Listen, then answer all three:</p>
@@ -515,31 +520,33 @@ const steps = [
     padding: 8px 16px;
     line-height: 22px;
   }
-  /* the listening clip: a tile to play it, a thin line of progress, the time */
+  /* the listening clip, drawn like the audio card of the Claude app: a round white button, the time,
+     the waveform (bars already played turn white), the length */
   .rl-audio {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 12px 8px 8px;
-    border: 1px solid var(--outline);
-    background: var(--card);
-    max-width: 360px;
+    padding: 8px 14px 8px 8px;
+    border-radius: 12px;
+    background: #2a2a2a;
+    max-width: 460px;
   }
   .rl-play {
     flex: none;
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     display: grid;
     place-items: center;
     border: 0;
+    border-radius: 50%;
     padding: 0;
-    background: var(--accent);
+    background: #f2f2f2;
     color: #0e0e0e;
     cursor: pointer;
   }
   .rl-play svg {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     fill: currentColor;
   }
   .rl-play .i-pause,
@@ -549,24 +556,28 @@ const steps = [
   .rl-audio.playing .i-pause {
     display: block;
   }
-  .rl-bar2 {
+  .rl-wave {
     flex: 1;
-    height: 16px;
+    min-width: 0;
+    height: 28px;
     display: flex;
     align-items: center;
+    gap: 2px;
     cursor: pointer;
-    background: linear-gradient(var(--divider), var(--divider)) center / 100% 2px no-repeat;
   }
-  .rl-bar2 i {
-    display: block;
-    height: 2px;
-    width: 0;
-    background: var(--accent);
+  .rl-wave i {
+    flex: 1;
+    min-width: 1px;
+    border-radius: 1px;
+    background: #6a6a6a;
+  }
+  .rl-wave i.done {
+    background: #f2f2f2;
   }
   .rl-time {
-    font-family: var(--f-mono);
-    font-size: var(--fs-label);
-    color: var(--muted-2);
+    flex: none;
+    font-size: var(--fs-caption);
+    color: #9a9a9a;
     font-variant-numeric: tabular-nums;
   }
   .rl-qs {
@@ -727,16 +738,19 @@ const steps = [
     const box = root.querySelector<HTMLElement>('[data-rl-audio]');
     const clip = root.querySelector<HTMLAudioElement>('[data-rl-clip]');
     if (box && clip) {
-      const fill = box.querySelector<HTMLElement>('[data-rl-fill]')!;
+      const bars = [...box.querySelectorAll<HTMLElement>('.rl-wave i')];
+      const total = box.querySelector<HTMLElement>('[data-rl-total]')!;
+      const mmss = (x: number) => `${Math.floor(x / 60)}:${String(Math.round(x) % 60).padStart(2, '0')}`;
       const time = box.querySelector<HTMLElement>('[data-rl-time]')!;
       const seek = box.querySelector<HTMLElement>('[data-rl-seek]')!;
       const btn = box.querySelector<HTMLButtonElement>('[data-rl-play]')!;
       const show = () => {
         const d = clip.duration || 0;
         const t = clip.currentTime;
-        fill.style.width = d ? `${(t / d) * 100}%` : '0';
-        const left = Math.max(0, Math.round(clip.paused && !t ? d : t));
-        time.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        const upTo = d ? Math.round((t / d) * bars.length) : 0;
+        bars.forEach((el, k) => el.classList.toggle('done', k < upTo));
+        time.textContent = mmss(Math.floor(t));
+        if (d) total.textContent = mmss(d);
       };
       btn.addEventListener('click', () => (clip.paused ? clip.play().catch(() => {}) : clip.pause()));
       clip.addEventListener('play', () => { box.classList.add('playing'); btn.setAttribute('aria-label', 'Pause the clip'); });
