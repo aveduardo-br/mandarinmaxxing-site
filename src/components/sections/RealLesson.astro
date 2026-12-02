@@ -271,24 +271,32 @@ const steps = [
     align-items: flex-start;
     gap: 2px;
     width: max-content;
-    opacity: 0;
-    transform: scaleX(0);
-    transform-origin: 50% 50%;
-    transition:
-      transform 0.5s cubic-bezier(0.65, 0, 0.35, 1),
-      opacity 0.15s ease;
+    visibility: hidden;
+  }
+  .rl-note span {
+    clip-path: inset(0 50% 0 50%);
+    transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .rl-note .t {
+    transition-delay: 0.25s;
   }
   .rl-note[data-side='l'] {
     align-items: flex-end;
   }
-  .rl-note.show {
-    opacity: 1;
-    transform: scaleX(1);
+  .rl-note.show,
+  .rl-note.hide {
+    visibility: visible;
+  }
+  .rl-note.show span,
+  .rl-note.hide span {
+    clip-path: inset(0 0 0 0);
   }
   .rl-note.hide {
     opacity: 0;
-    transform: scaleX(1);
     transition: opacity 0.2s ease;
+  }
+  .rl-note.hide span {
+    transition: none;
   }
   .rl-note span {
     display: block;
@@ -738,11 +746,14 @@ const steps = [
           const tr = textRect(at);
           const tY = tr.top + shift - st.top + tr.height / 2;
           const viewTop = view.getBoundingClientRect().top - st.top;
-          let top = Math.max(viewTop + 8, tY - 64 - h);
-          // two notes on the same side never overlap
-          taken.filter((q) => q.side === side).forEach((q) => {
-            if (top < q.bottom + 16 && top + h > q.top - 16) top = q.bottom + 16;
-          });
+          // the note sits above its line and the arrow comes down to it; near the top of the window, where
+          // there's no room above, it sits below and the arrow goes up
+          // two notes on the same side never overlap: take the first free spot, above the line or below it
+          const clash = (t: number) => taken.some((q) => q.side === side && t < q.bottom + 16 && t + h > q.top - 16);
+          const spots = [tY - 64 - h, tY + 52].filter((t) => t >= viewTop + 8);
+          let top = spots.find((t) => !clash(t)) ?? spots[0] ?? tY + 52;
+          while (clash(top)) top += 8;
+          const below = top > tY;
           // a right note reaches well into the window, unless that would cover one of the learner's messages
           const coversBubble = [...screen.querySelectorAll('.rl-user')].some((u) => {
             const b = u.getBoundingClientRect();
@@ -751,7 +762,7 @@ const steps = [
           });
           const left = side === 'l' ? 24 - w : W - (coversBubble ? 24 : 104);
           // what this note takes up on its side: the box and its arrow, down to the line it points at
-          taken.push({ side, top, bottom: Math.max(top + h, tY + 14) });
+          taken.push({ side, top: Math.min(top, tY - 14), bottom: Math.max(top + h, tY + 14) });
           n.style.left = `${left}px`;
           n.style.top = `${top}px`;
           const box = at.getBoundingClientRect();
@@ -759,7 +770,8 @@ const steps = [
           let sx = side === 'l' ? left + w * 0.62 : left + w * 0.36;
           if (side === 'r') sx = Math.max(sx, E[0] + 60);
           else sx = Math.min(sx, E[0] - 60);
-          const S = [sx, top + h + 12];
+          // pushed down past its line by another note, it points up from its top edge
+          const S = [sx, below ? top - 12 : top + h + 12];
           const dir = side === 'l' ? 1 : -1;
           const P = [S, [S[0], S[1] + (E[1] - S[1]) * 0.9], [E[0] - dir * Math.min(70, Math.abs(E[0] - S[0]) * 0.5), E[1]], E];
           const svg = document.createElementNS(NS, 'svg') as SVGSVGElement;
@@ -821,7 +833,7 @@ const steps = [
           window.setTimeout(() => {
             if (run !== noteRun) return;
             n.classList.add('show');
-            window.setTimeout(() => run === noteRun && svg.classList.add('draw'), 480);
+            window.setTimeout(() => run === noteRun && svg.classList.add('draw'), 700);
           }, k * 380);
         });
       }, delay);
