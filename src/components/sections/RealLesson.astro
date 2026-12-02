@@ -31,15 +31,16 @@ const PHRASES = [
 ];
 const vocabJs = `https://cdn.jsdelivr.net/gh/aveduardo-br/mandarinmaxxing@${SKILL_VERSION.replace(/^v?/, 'v')}/skills/mandarinmaxxing/web/vocab.js`;
 
-// Notes that float beside the window on wide screens and say how the lesson is made. `at` names the element
-// of that step's screen they sit next to (data-note-at). A left note moves to the right when the left margin
-// is too narrow (the side nav is there); where neither side has room (tablets, phones) they're left out.
+// Notes that float over the window's edge on wide screens and say how the lesson is made. Each points with a
+// hand-drawn arrow at one element of its step's screen (`at`, matched to data-note-at). A left note moves to
+// the right when the side nav leaves no room for it; below 1180 px wide there's no room on either side and
+// they're left out. They open from their centre, then the arrow draws itself (RealLesson script).
 const NOTES = [
-  { step: 0, side: 'r', at: 'review', label: 'Review first', text: 'Every part opens with the last part’s words, in sentences you haven’t seen.' },
-  { step: 0, side: 'l', at: 'write', label: 'You write it', text: 'Answers are typed in Mandarin. Pinyin is fine at the start.' },
-  { step: 1, side: 'r', at: 'table', label: 'Hover and click', text: 'Hover a Hanzi to watch its strokes. Click it to hear the word.' },
-  { step: 1, side: 'r', at: 'phrases', label: 'Chunks', text: 'Ready-made phrases: swap one word and they still work.' },
-  { step: 2, side: 'l', at: 'answer', label: 'Corrections', text: 'Only what went wrong is pointed out, then the whole sentence, fixed.' },
+  { step: 0, side: 'l', at: 'review', label: 'Review first', text: 'Every part opens with the last part’s words, in sentences you haven’t seen.' },
+  { step: 0, side: 'r', at: 'write', label: 'You write it', text: 'Answers are typed in Mandarin. Pinyin is fine at the start.' },
+  { step: 1, side: 'l', at: 'hanzi', label: 'Hover and click', text: 'Hover a Hanzi to see how it’s written. Click it to hear how it sounds.' },
+  { step: 1, side: 'r', at: 'phrase', label: 'Chunks', text: 'Ready-made phrases: swap one word and they still work.' },
+  { step: 2, side: 'l', at: 'fix', label: 'Corrections', text: 'Only what went wrong is pointed out, then the whole sentence, fixed.' },
   { step: 2, side: 'r', at: 'talk', label: 'A conversation', text: 'Claude plays the other person and answers what you actually wrote.' },
 ];
 
@@ -89,10 +90,10 @@ const steps = [
         <div class="rl-track" data-rl-track>
           <!-- 1 · Review -->
           <div class="rl-screen on" id="rl-screen-0" role="tabpanel" data-screen>
-            <div class="rl-msg" data-note-at="review">
+            <div class="rl-msg">
               <p><b>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</b></p>
-              <p><b>Review 1 of 3</b></p>
-              <p>Translate into Mandarin:<br />What do you want to buy this afternoon?</p>
+              <p data-note-at="review"><b>Review 1 of 3</b></p>
+              <p>Translate into Mandarin:<br /><span data-note-alt="review">What do you want to buy this afternoon?</span></p>
             </div>
             <div class="rl-user" lang="zh-Hans">你今天下午想买什么？</div>
             <div class="rl-msg">
@@ -113,21 +114,21 @@ const steps = [
           <div class="rl-screen" id="rl-screen-1" role="tabpanel" data-screen>
             <div class="rl-msg">
               <p><span class="ok">Good.</span> Now the new words.</p>
-              <section id="mandarinmaxxing-vocab" data-note-at="table">
+              <section id="mandarinmaxxing-vocab">
                 <h2>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</h2>
                 <table>
                   <thead><tr><th scope="col">Hanzi</th><th scope="col">Pinyin</th><th scope="col">Meaning</th></tr></thead>
                   <tbody>
                     {VOCAB.map(([h, p, m]) => (
-                      <tr><td><span lang="zh-Hans">{h}</span></td><td>{p}</td><td>{m}</td></tr>
+                      <tr><td><span lang="zh-Hans" data-note-at={h === '贵' ? 'hanzi' : undefined}>{h}</span></td><td>{p}</td><td><span data-note-alt={h === '贵' ? 'hanzi' : undefined}>{m}</span></td></tr>
                     ))}
                   </tbody>
                 </table>
               </section>
               <p><b>Useful phrases</b></p>
-              <div class="rl-phrases" data-note-at="phrases">
-                {PHRASES.map(([h, p, m]) => (
-                  <span class="zh-pair"><b class="zh" lang="zh-Hans">{h}</b><i>{p}</i><span>{m}</span></span>
+              <div class="rl-phrases">
+                {PHRASES.map(([h, p, m], k) => (
+                  <span class="zh-pair" data-note-at={k === 2 ? 'phrase' : undefined}><b class="zh" lang="zh-Hans">{h}</b><i>{p}</i><span>{m}</span></span>
                 ))}
               </div>
             </div>
@@ -139,11 +140,11 @@ const steps = [
               <p><b>Round 1 · 2 of 4</b></p>
               <p>Apples are too expensive, I won’t buy them.</p>
             </div>
-            <div class="rl-user" lang="zh-Hans" data-note-at="answer">苹果太贵，我不买了。</div>
+            <div class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
             <div class="rl-msg">
               <p>Close. You wrote:</p>
               <p class="rl-quote" lang="zh-Hans" data-note-at="fix">苹果太贵，我不买了。</p>
-              <p><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
+              <p data-note-alt="fix"><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
               <span class="zh-pair"><b class="zh" lang="zh-Hans">苹果太贵了，我不买了。</b><i>Píngguǒ tài guì le, wǒ bù mǎi le.</i></span>
             </div>
             <p class="rl-skip">· · ·  later, in round 3  · · ·</p>
@@ -251,7 +252,7 @@ const steps = [
     outline-offset: 2px;
   }
 
-  /* the floating notes: black labels like the ones in section 04 */
+  /* the floating notes: black labels like the ones in section 04, a little larger, over the window's edge */
   .rl-stage {
     position: relative;
   }
@@ -264,35 +265,30 @@ const steps = [
   .rl-note {
     position: absolute;
     top: 0;
+    left: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
-    width: 220px;
+    width: max-content;
     opacity: 0;
-    transform: translateY(6px);
+    transform: scale(0);
+    transform-origin: 50% 50%;
     transition:
-      opacity 0.35s ease,
-      transform 0.35s ease;
+      transform 0.5s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.15s ease;
   }
-  .rl-note.r {
-    left: calc(100% + 16px);
-  }
-  .rl-note.l {
-    right: calc(100% + 16px);
+  .rl-note[data-side='l'] {
     align-items: flex-end;
-  }
-  .rl-note[data-side='r'] {
-    left: calc(100% + 16px);
-    right: auto;
-    align-items: flex-start;
-  }
-  .rl-note.l[data-side='r'] .t {
-    text-align: left;
   }
   .rl-note.show {
     opacity: 1;
-    transform: none;
+    transform: scale(1);
+  }
+  .rl-note.hide {
+    opacity: 0;
+    transform: scale(1);
+    transition: opacity 0.2s ease;
   }
   .rl-note span {
     display: block;
@@ -301,25 +297,56 @@ const steps = [
     font-family: var(--f-body);
   }
   .rl-note .e {
-    font-size: 11px;
-    line-height: 1;
+    font-size: 13px;
+    line-height: 16px;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 7px 10px;
+    padding: 8px 12px;
     white-space: nowrap;
   }
   .rl-note .t {
-    font-size: 13px;
-    line-height: 18px;
+    max-width: 300px;
+    font-size: 15px;
+    line-height: 22px;
     font-weight: 400;
-    padding: 8px 10px;
-    color: var(--text-soft);
+    padding: 10px 12px;
   }
-  .rl-note.l .t {
-    text-align: right;
+  /* the arrow: a tapered brush stroke revealed along its length, then its head */
+  .rl-arrow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
   }
-  /* the right-hand notes need room in the margin: below that width they're left out */
+  .rl-arrow .stroke,
+  .rl-arrow .head {
+    fill: #f2f2f2;
+  }
+  .rl-arrow .trim {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .rl-arrow .head {
+    opacity: 0;
+    transition: opacity 0.2s ease 0.6s;
+  }
+  .rl-arrow.draw .trim {
+    stroke-dashoffset: 0 !important;
+  }
+  .rl-arrow.draw .head {
+    opacity: 1;
+  }
+  .rl-arrow.hide {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
   @media (max-width: 1179px) {
     .rl-notes {
       display: none;
@@ -622,40 +649,168 @@ const steps = [
     let lastH = -1;
     let noteTimer = 0;
 
-    // place the notes of step i next to their element, as it will sit once the slide has ended
+    const notesBox = root.querySelector<HTMLElement>('.rl-notes')!;
+    const NS = 'http://www.w3.org/2000/svg';
+    let arrows: SVGSVGElement[] = [];
+    let noteRun = 0;
+    // the box around an element's text (not its block): the union of its text nodes' boxes
+    const textRect = (el: Element) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const q of range.getClientRects()) {
+          if (!q.width) continue;
+          l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom);
+        }
+      }
+      if (l === Infinity) return el.getBoundingClientRect();
+      return { left: l, top: t, right: rr, bottom: b, width: rr - l, height: b - t } as DOMRect;
+    };
+    const bez = (p: number[][], t: number) => {
+      const u = 1 - t;
+      return [0, 1].map((k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]);
+    };
+    // a brush stroke along a cubic curve: thin at both ends, a little fuller in the middle
+    const brush = (p: number[][]) => {
+      const N = 48;
+      const pts = Array.from({ length: N + 1 }, (_, k) => bez(p, k / N));
+      const L: string[] = [];
+      const R: string[] = [];
+      pts.forEach((q, k) => {
+        const a = pts[Math.max(0, k - 1)];
+        const b = pts[Math.min(N, k + 1)];
+        const dx = b[0] - a[0];
+        const dy = b[1] - a[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const t = k / N;
+        const w = 0.35 + 1.05 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.08)), 0.6);
+        const nx = (-dy / len) * w;
+        const ny = (dx / len) * w;
+        L.push(`${(q[0] + nx).toFixed(1)},${(q[1] + ny).toFixed(1)}`);
+        R.unshift(`${(q[0] - nx).toFixed(1)},${(q[1] - ny).toFixed(1)}`);
+      });
+      return `M${L.join('L')}L${R.join('L')}Z`;
+    };
+    const headPath = (e: number[], from: number[]) => {
+      const ang = Math.atan2(e[1] - from[1], e[0] - from[0]);
+      const wing = (sgn: number) => {
+        const a = ang + Math.PI + sgn * 0.5;
+        const tip = [e[0] + Math.cos(a) * 11, e[1] + Math.sin(a) * 11];
+        const n = [Math.cos(a + Math.PI / 2) * 0.9, Math.sin(a + Math.PI / 2) * 0.9];
+        return `M${e[0] + n[0]},${e[1] + n[1]}L${tip[0]},${tip[1]}L${e[0] - n[0]},${e[1] - n[1]}Z`;
+      };
+      return wing(1) + wing(-1);
+    };
+
+    // place the notes of step i over the window's edge, as the screen will sit once the slide has ended,
+    // and draw each one's arrow to its element
     const placeNotes = (i: number) => {
+      arrows.forEach((a) => a.remove());
+      arrows = [];
       const st = stage.getBoundingClientRect();
+      const W = st.width;
       const navRight = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().right : 0;
       const leftRoom = st.left - navRight;
-      const viewTop = view.getBoundingClientRect().top - st.top;
       const screen = screens[i];
-      const sTop = screen.getBoundingClientRect().top;
-      const placed: { side: string; top: number; bottom: number }[] = [];
+      // where the screen will be once the track has slid: its top lines up with the view's top
+      const shift = view.getBoundingClientRect().top - screen.getBoundingClientRect().top;
+      const out: { n: HTMLElement; svg: SVGSVGElement }[] = [];
+      const taken: { side: string; top: number; bottom: number }[] = [];
       notes
         .filter((n) => Number(n.dataset.note) === i)
         .forEach((n) => {
-          const at = screen.querySelector<HTMLElement>(`[data-note-at="${n.dataset.at}"]`);
-          if (!at) return;
-          const side = n.classList.contains('l') && leftRoom < 252 ? 'r' : n.classList.contains('l') ? 'l' : 'r';
-          n.dataset.side = side;
-          let top = viewTop + (at.getBoundingClientRect().top - sTop);
+          const w = n.offsetWidth;
           const h = n.offsetHeight;
-          // keep two notes on the same side from overlapping
-          placed.filter((q) => q.side === side).forEach((q) => {
-            if (top < q.bottom + 12 && top + h > q.top) top = q.bottom + 12;
+          const side = n.classList.contains('l') && leftRoom >= w - 24 + 12 ? 'l' : 'r';
+          n.dataset.side = side;
+          // a left note shown on the right points at the end of a line instead, so its arrow crosses no text
+          const at =
+            (side === 'r' && n.classList.contains('l') && screen.querySelector(`[data-note-alt="${n.dataset.at}"]`)) ||
+            screen.querySelector(`[data-note-at="${n.dataset.at}"]`);
+          if (!at) return;
+          const tr = textRect(at);
+          const tY = tr.top + shift - st.top + tr.height / 2;
+          const viewTop = view.getBoundingClientRect().top - st.top;
+          let top = Math.max(viewTop + 8, tY - 64 - h);
+          // two notes on the same side never overlap
+          taken.filter((q) => q.side === side).forEach((q) => {
+            if (top < q.bottom + 16 && top + h > q.top - 16) top = q.bottom + 16;
           });
-          placed.push({ side, top, bottom: top + h });
+          // a right note reaches well into the window, unless that would cover one of the learner's messages
+          const coversBubble = [...screen.querySelectorAll('.rl-user')].some((u) => {
+            const b = u.getBoundingClientRect();
+            const bt = b.top + shift - st.top;
+            return bt < top + h + 6 && bt + b.height > top - 6;
+          });
+          const left = side === 'l' ? 24 - w : W - (coversBubble ? 24 : 104);
+          // what this note takes up on its side: the box and its arrow, down to the line it points at
+          taken.push({ side, top, bottom: Math.max(top + h, tY + 14) });
+          n.style.left = `${left}px`;
           n.style.top = `${top}px`;
+          const box = at.getBoundingClientRect();
+          const E = [side === 'l' ? Math.min(tr.left, box.left) - st.left - 8 : tr.right - st.left + 10, tY];
+          let sx = side === 'l' ? left + w * 0.62 : left + w * 0.36;
+          if (side === 'r') sx = Math.max(sx, E[0] + 60);
+          else sx = Math.min(sx, E[0] - 60);
+          const S = [sx, top + h + 12];
+          const dir = side === 'l' ? 1 : -1;
+          const P = [S, [S[0], S[1] + (E[1] - S[1]) * 0.9], [E[0] - dir * Math.min(70, Math.abs(E[0] - S[0]) * 0.5), E[1]], E];
+          const svg = document.createElementNS(NS, 'svg') as SVGSVGElement;
+          svg.setAttribute('class', 'rl-arrow');
+          const id = `rl-m-${i}-${n.dataset.at}`;
+          const mask = document.createElementNS(NS, 'mask');
+          mask.setAttribute('id', id);
+          mask.setAttribute('maskUnits', 'userSpaceOnUse');
+          ['x', 'y'].forEach((k) => mask.setAttribute(k, '-3000'));
+          ['width', 'height'].forEach((k) => mask.setAttribute(k, '9000'));
+          const trim = document.createElementNS(NS, 'path');
+          trim.setAttribute('class', 'trim');
+          trim.setAttribute('d', `M${P[0]}C${P[1]} ${P[2]} ${P[3]}`);
+          mask.appendChild(trim);
+          const defs = document.createElementNS(NS, 'defs');
+          defs.appendChild(mask);
+          const stroke = document.createElementNS(NS, 'path');
+          stroke.setAttribute('class', 'stroke');
+          stroke.setAttribute('d', brush(P));
+          stroke.setAttribute('mask', `url(#${id})`);
+          const head = document.createElementNS(NS, 'path');
+          head.setAttribute('class', 'head');
+          head.setAttribute('d', headPath(E, bez(P, 0.94)));
+          svg.append(defs, stroke, head);
+          notesBox.appendChild(svg);
+          const len = (trim as SVGPathElement).getTotalLength();
+          trim.style.strokeDasharray = `${len}`;
+          trim.style.strokeDashoffset = `${len}`;
+          arrows.push(svg);
+          out.push({ n, svg });
         });
+      return out;
     };
+    let inView = false;
+    let shownFor = -1;
     const showNotes = (i: number, delay: number) => {
-      clearTimeout(noteTimer);
-      notes.forEach((n) => n.classList.remove('show'));
-      noteTimer = window.setTimeout(() => {
-        placeNotes(i);
-        notes
-          .filter((n) => Number(n.dataset.note) === i)
-          .forEach((n, k) => setTimeout(() => cur === i && n.classList.add('show'), k * 180));
+      if (!inView) return;
+      shownFor = i;
+      const run = ++noteRun;
+      notes.forEach((n) => {
+        if (n.classList.contains('show')) n.classList.add('hide');
+        n.classList.remove('show');
+      });
+      arrows.forEach((a) => a.classList.add('hide'));
+      window.setTimeout(() => {
+        if (run !== noteRun) return;
+        notes.forEach((n) => n.classList.remove('hide'));
+        const placed = placeNotes(i);
+        placed.forEach(({ n, svg }, k) => {
+          window.setTimeout(() => {
+            if (run !== noteRun) return;
+            n.classList.add('show');
+            window.setTimeout(() => run === noteRun && svg.classList.add('draw'), 480);
+          }, k * 380);
+        });
       }, delay);
     };
 
@@ -668,7 +823,8 @@ const steps = [
         track.style.transition = '';
       }
       screens.forEach((s, k) => s.classList.toggle('on', k === i));
-      showNotes(i, instant ? 0 : 650);
+      if (!instant) showNotes(i, 650);
+      else if (shownFor !== i) showNotes(i, 0);
       btns.forEach((b, k) => {
         b.classList.toggle('on', k === i);
         b.setAttribute('aria-selected', String(k === i));
@@ -708,15 +864,34 @@ const steps = [
     });
 
     fit();
+    new IntersectionObserver(
+      (e) => {
+        const was = inView;
+        inView = e[0].isIntersecting;
+        if (inView && !was) {
+          shownFor = -1;
+          showNotes(cur, 250);
+        }
+      },
+      { threshold: 0.4 },
+    ).observe(view);
     // vocab.js and the web fonts change the table's size once they load; the width changes the wrapping
     let raf = 0;
     new ResizeObserver(() => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(fit);
     }).observe(root.querySelector('#mandarinmaxxing-vocab') ?? track);
+    let lastW = window.innerWidth;
     window.addEventListener('resize', () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(fit);
+      raf = requestAnimationFrame(() => {
+        fit();
+        if (window.innerWidth !== lastW) {
+          lastW = window.innerWidth;
+          shownFor = -1;
+          showNotes(cur, 0);
+        }
+      });
     });
     document.fonts?.ready.then(fit);
   }
