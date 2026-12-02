@@ -1,16 +1,17 @@
 ---
-// Section 02 — "A real lesson". A Claude chat window that plays one real part of the course when the
-// visitor presses send: HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4 (pace 5), written from the
-// skill's own brief (course.py part) and checked with check_plan.py: every character is a word the
-// learner has met. Three steps, as in the skill: Review (last part's words in new sentences), Learn
-// (the vocabulary table and useful phrases) and Practice (rounds 1 to 3). Rounds are trimmed for the
-// demo, and a muted line says so where exercises are skipped.
-// The vocabulary table is the course's own: the same markup as lesson-format.md and the skill's
-// web/vocab.js (pinned to the skill version), so it has the Kaiti font, stroke order on hover and the
-// word's sound on click, exactly like in a lesson. vocab.js binds once to #mandarinmaxxing-vocab at load,
-// so the table sits in a hidden holder and is moved into the chat when the Learn step reaches it.
-// Messages follow lesson-format.md: counters in bold, Hanzi in bold, pinyin in italics, corrections
-// with the learner's answer in a blockquote. Audio is left out for now.
+// Section 02 — "A real lesson". A Claude chat window, already open, showing one real part of the course:
+// HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4 (pace 5), written from the skill's own brief
+// (course.py part) and checked with check_plan.py: every character is a word the learner has met.
+// The chat never scrolls and nothing is typed. It is cut into three screens, one per step of the skill:
+// Review (last part's words in new sentences), Learn (the vocabulary table and useful phrases) and
+// Practice (a correction from round 1 and the conversation that closes round 3). Each screen is already
+// complete; picking a step slides the conversation down (or up) to that screen. The window takes the
+// height of the tallest screen, so every screen fits without scrolling.
+// The vocabulary table is the course's own: the markup of lesson-format.md and the skill's web/vocab.js
+// (pinned to SKILL_VERSION), so it has the Kaiti font, stroke order on hover and the word's sound on
+// click, as in a lesson. Here its rows are a little tighter so the whole screen fits.
+// Messages follow lesson-format.md: counters in bold, Hanzi in bold, pinyin in italics, corrections with
+// the learner's answer in a blockquote. Audio is left out for now.
 import Section from '../Section.astro';
 import { SKILL_VERSION } from '../../data/site';
 
@@ -22,6 +23,11 @@ const VOCAB = [
   ['便宜', 'piányi', 'cheap'],
   ['一点儿', 'yìdiǎnr', 'a little'],
   ['可以', 'kěyǐ', 'can, may'],
+];
+const PHRASES = [
+  ['多少钱？', 'Duōshao qián?', 'How much is it?'],
+  ['太贵了！', 'Tài guì le!', 'It’s too expensive! (swap 贵)'],
+  ['便宜一点儿，可以吗？', 'Piányi yìdiǎnr, kěyǐ ma?', 'Can you make it a bit cheaper?'],
 ];
 const vocabJs = `https://cdn.jsdelivr.net/gh/aveduardo-br/mandarinmaxxing@${SKILL_VERSION.replace(/^v?/, 'v')}/skills/mandarinmaxxing/web/vocab.js`;
 
@@ -35,14 +41,14 @@ const steps = [
 <Section id="lesson" num="02" title="A real lesson" head="Learn Mandarin" sub="with Claude as your tutor.">
   <p class="prose">
     Every lesson happens in a chat with Claude. It goes over what you learned last time, gives you a few new words, then
-    has you use them in sentences, correcting you as you go. Press send to watch one: HSK 1, Lesson 13, Shopping and
-    paying.
+    has you use them in sentences, correcting you as you go. Here is one: HSK 1, Lesson 13, Shopping and paying. Pick a
+    step to move through it.
   </p>
 
   <div class="rl" data-rl>
     <div class="rl-steps" role="tablist" aria-label="Steps of the lesson">
       {steps.map((s, i) => (
-        <button class="rl-step" type="button" role="tab" aria-selected="false" data-step={i}>
+        <button class:list={['rl-step', { on: i === 0 }]} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`rl-screen-${i}`} data-step={i}>
           <span class="rl-n" aria-hidden="true">{i + 1}</span>
           <span class="rl-st">
             <span class="rl-t">{s.title}</span>
@@ -53,32 +59,84 @@ const steps = [
     </div>
 
     <div class="rl-win">
-      <div class="rl-chat" data-rl-chat aria-live="polite">
+      <div class="rl-view" data-rl-view>
         <div class="rl-track" data-rl-track>
-          <p class="rl-empty" data-rl-empty>Next up in your course:<br /><span>HSK 1 · Lesson 13 · part 2 of 4</span></p>
+          <!-- 1 · Review -->
+          <div class="rl-screen on" id="rl-screen-0" role="tabpanel" data-screen>
+            <div class="rl-user" lang="en">Next lesson</div>
+            <div class="rl-msg">
+              <p><b>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</b></p>
+              <p><b>Review 1 of 3</b></p>
+              <p>Translate into Mandarin:<br />What do you want to buy this afternoon?</p>
+            </div>
+            <div class="rl-user" lang="zh-Hans">你今天下午想买什么？</div>
+            <div class="rl-msg">
+              <p><span class="ok">Right.</span></p>
+              <p><b>Review 2 of 3</b></p>
+              <p>Mom went shopping this morning.</p>
+            </div>
+            <div class="rl-user" lang="zh-Hans">妈妈上午去买东西了。</div>
+            <div class="rl-msg">
+              <p><span class="ok">Right.</span></p>
+              <p><b>Review 3 of 3</b></p>
+              <p>This shop has tasty baozi.</p>
+            </div>
+          </div>
+
+          <!-- 2 · Learn -->
+          <div class="rl-screen" id="rl-screen-1" role="tabpanel" data-screen>
+            <div class="rl-user" lang="zh-Hans">这个店有好吃的包子。</div>
+            <div class="rl-msg">
+              <p><span class="ok">Good.</span> Now the new words.</p>
+              <section id="mandarinmaxxing-vocab">
+                <h2>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</h2>
+                <table>
+                  <thead><tr><th scope="col">Hanzi</th><th scope="col">Pinyin</th><th scope="col">Meaning</th></tr></thead>
+                  <tbody>
+                    {VOCAB.map(([h, p, m]) => (
+                      <tr><td><span lang="zh-Hans">{h}</span></td><td>{p}</td><td>{m}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+              <p><b>Useful phrases</b></p>
+              <div class="rl-phrases">
+                {PHRASES.map(([h, p, m]) => (
+                  <span class="zh-pair"><b class="zh" lang="zh-Hans">{h}</b><i>{p}</i><span>{m}</span></span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 · Practice -->
+          <div class="rl-screen" id="rl-screen-2" role="tabpanel" data-screen>
+            <div class="rl-msg">
+              <p><b>Round 1 · 2 of 4</b></p>
+              <p>Apples are too expensive, I won’t buy them.</p>
+            </div>
+            <div class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
+            <div class="rl-msg">
+              <p>Close. You wrote:</p>
+              <p class="rl-quote" lang="zh-Hans">苹果太贵，我不买了。</p>
+              <p><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
+              <span class="zh-pair"><b class="zh" lang="zh-Hans">苹果太贵了，我不买了。</b><i>Píngguǒ tài guì le, wǒ bù mǎi le.</i></span>
+            </div>
+            <p class="rl-skip">· · ·  later, in round 3  · · ·</p>
+            <div class="rl-msg">
+              <p>At a fruit stand. You want apples, but not at any price.</p>
+              <span class="zh-pair"><b class="zh" lang="zh-Hans">一个五块钱。</b><i>Yí ge wǔ kuài qián.</i></span>
+            </div>
+            <div class="rl-user" lang="zh-Hans">太贵了！便宜一点儿，可以吗？</div>
+            <div class="rl-msg">
+              <span class="zh-pair"><b class="zh" lang="zh-Hans">可以，四块钱一个。你要几个？</b><i>Kěyǐ, sì kuài qián yí ge. Nǐ yào jǐ ge?</i></span>
+            </div>
+          </div>
         </div>
       </div>
-      <button class="rl-input" type="button" data-rl-input aria-label="Send: start the lesson">
-        <span class="rl-text" data-rl-text>Next lesson</span>
-        <span class="rl-send" data-rl-send aria-hidden="true">
-          <svg viewBox="0 0 18 18"><path d="M9 14.5V3.5M4 8.5 9 3.5l5 5" /></svg>
-        </span>
-      </button>
-    </div>
-
-    <!-- the course's own vocabulary table (lesson-format.md); vocab.js styles it and adds strokes and sound -->
-    <div class="rl-hold" data-rl-hold hidden>
-      <section id="mandarinmaxxing-vocab">
-        <h2>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</h2>
-        <table>
-          <thead><tr><th scope="col">Hanzi</th><th scope="col">Pinyin</th><th scope="col">Meaning</th></tr></thead>
-          <tbody>
-            {VOCAB.map(([h, p, m]) => (
-              <tr><td><span lang="zh-Hans">{h}</span></td><td>{p}</td><td>{m}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <div class="rl-input" aria-hidden="true">
+        <span class="rl-text">Reply</span>
+        <span class="rl-send"><svg viewBox="0 0 18 18"><path d="M9 14.5V3.5M4 8.5 9 3.5l5 5" /></svg></span>
+      </div>
     </div>
   </div>
   <script is:inline defer src={vocabJs}></script>
@@ -154,9 +212,6 @@ const steps = [
   .rl-step.on .rl-d {
     color: var(--text-dim);
   }
-  .rl-step.done .rl-n {
-    color: var(--text-dim);
-  }
   @media (hover: hover) {
     .rl-step:not(.on):hover .rl-t {
       color: var(--text-soft);
@@ -165,13 +220,12 @@ const steps = [
       color: var(--accent);
     }
   }
-  .rl-step:focus-visible,
-  .rl-input:focus-visible {
+  .rl-step:focus-visible {
     outline: 1px solid var(--accent);
     outline-offset: 2px;
   }
 
-  /* the Claude window */
+  /* the Claude window: it never scrolls; the track slides to the chosen screen */
   .rl-win {
     background: #181818;
     border: 1px solid var(--outline);
@@ -180,77 +234,72 @@ const steps = [
     display: flex;
     flex-direction: column;
   }
-  .rl-chat {
-    height: 560px;
-    overflow-y: auto;
-    scrollbar-width: none;
-    overscroll-behavior: contain;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 56px);
-    mask-image: linear-gradient(180deg, transparent 0, #000 56px);
-  }
-  .rl-chat::-webkit-scrollbar {
-    display: none;
+  .rl-view {
+    position: relative;
+    overflow: hidden;
+    height: var(--rl-h, 600px);
   }
   .rl-track {
-    min-height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    gap: 22px;
-    padding: 56px 32px 20px;
+    transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
     color: #ececec;
     font-family: var(--f-body);
     font-weight: 400;
     font-size: 16px;
     line-height: 25px;
   }
-  .rl-empty {
-    margin: auto;
-    text-align: center;
-    color: var(--muted-2);
-    font-size: var(--fs-small);
-    line-height: 22px;
+  /* one screen = one step; each is as tall as the window, its messages at the bottom like a chat */
+  .rl-screen {
+    min-height: var(--rl-h, 600px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 18px;
+    padding: 28px 32px 20px;
+    opacity: 0.2;
+    transition: opacity 0.6s ease;
   }
-  .rl-empty span {
-    color: var(--muted);
+  .rl-screen.on {
+    opacity: 1;
   }
-  /* Claude writes in plain text; the person's message is a grey bubble on the right */
   .rl-msg {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    animation: rl-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    gap: 10px;
   }
   .rl-msg p {
     margin: 0;
   }
-  .rl-msg b,
-  .rl-msg strong {
+  .rl-msg b {
     font-weight: 600;
   }
   .rl-msg i {
     font-style: italic;
     color: #b4b4b4;
   }
-  .rl-msg .zh,
+  .rl .zh,
   .rl-user,
   .rl-quote {
-    font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', var(--f-body), sans-serif;
   }
-  .rl-msg .zh-pair {
+  .rl-user[lang='en'] {
+    font-family: var(--f-body);
+  }
+  .rl .zh-pair {
     display: flex;
     flex-direction: column;
   }
-  .rl-msg .zh-pair i {
+  .rl .zh-pair i {
     font-size: 15px;
     line-height: 22px;
   }
-  .rl-msg .ok {
+  .rl .ok {
     color: var(--ok);
   }
   .rl-quote {
     border-left: 3px solid #3a3a3a;
-    padding: 2px 0 2px 14px;
+    padding: 2px 0 2px 14px !important;
     color: #b4b4b4;
   }
   .rl-user {
@@ -258,45 +307,33 @@ const steps = [
     max-width: 80%;
     background: #242424;
     border-radius: 18px;
-    padding: 12px 18px;
+    padding: 10px 18px;
     line-height: 24px;
-    animation: rl-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
   .rl-skip {
+    margin: 0;
     align-self: center;
     font-family: var(--f-mono);
     font-size: var(--fs-label);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted-2);
-    animation: rl-in 0.5s ease both;
+    white-space: pre;
   }
+  /* the three useful phrases side by side, so the Learn screen fits in one view */
   .rl-phrases {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
-  .rl-phrases .zh-pair span:last-child {
+  .rl-phrases .zh-pair span {
+    font-size: 15px;
+    line-height: 22px;
     color: #d0d0d0;
   }
-  /* Claude is writing: one small orange tile breathing */
-  .rl-think {
-    width: 12px;
-    height: 12px;
-    background: var(--accent);
-    animation: rl-breathe 0.9s ease-in-out infinite alternate;
-  }
-  @keyframes rl-breathe {
-    from { opacity: 0.25; transform: scale(0.8); }
-    to { opacity: 1; transform: scale(1); }
-  }
-  @keyframes rl-in {
-    from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
-    to { opacity: 1; transform: none; filter: none; }
-  }
-  /* the table inside the chat: vocab.js gives it its look; a little less room than in a lesson */
+  /* the course's table (vocab.js gives it its look), with tighter rows than in a lesson */
   .rl #mandarinmaxxing-vocab {
-    padding-bottom: 4px;
+    padding: 0 0 4px !important;
     color: #ececec;
     --text-secondary: #9a9a9a;
     --border: #2c2c2c;
@@ -307,53 +344,46 @@ const steps = [
     font-weight: 600;
     line-height: 24px;
     letter-spacing: 0;
-    margin: 0 0 8px;
+    margin: 0 0 4px;
     color: #ececec;
   }
   .rl #mandarinmaxxing-vocab th,
   .rl #mandarinmaxxing-vocab td {
-    padding-right: 40px !important;
+    padding: 3px 40px 3px 0 !important;
+    font-size: 15px;
+  }
+  .rl #mandarinmaxxing-vocab th {
+    font-size: 13px;
+    padding-bottom: 6px !important;
+  }
+  .rl #mandarinmaxxing-vocab span[lang='zh-Hans'] {
+    font-size: 26px !important;
   }
 
-  /* the reply box: "Next lesson" waiting to be sent, then the typing, then "Watch again" */
+  /* the reply box, as in Claude (only for the look: the lesson is moved through with the steps) */
   .rl-input {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 4px 20px 20px;
+    margin: 0 20px 20px;
     padding: 10px 10px 10px 16px;
     background: #2a2a2a;
     border: 1px solid #3b3b3b;
     border-radius: 14px;
-    color: #ececec;
-    font: inherit;
     font-size: 15px;
     line-height: 20px;
-    text-align: left;
-    cursor: pointer;
-  }
-  .rl-input[disabled] {
-    cursor: default;
   }
   .rl-text {
-    min-height: 20px;
-    white-space: pre;
-    overflow: hidden;
-    font-family: var(--f-body), 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  }
-  .rl-text.placeholder {
     color: #8c8c8c;
   }
   .rl-send {
-    flex: none;
     width: 30px;
     height: 30px;
     display: grid;
     place-items: center;
     border-radius: 8px;
     background: #3b3b3b;
-    transition: background-color 0.3s;
   }
   .rl-send svg {
     width: 16px;
@@ -363,23 +393,6 @@ const steps = [
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-  .rl-input.ready .rl-send {
-    background: var(--accent);
-    animation: rl-pulse 1.6s ease-in-out infinite;
-  }
-  .rl-input.ready .rl-send svg {
-    stroke: #0e0e0e;
-  }
-  @keyframes rl-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(240, 122, 66, 0.45); }
-    50% { box-shadow: 0 0 0 6px rgba(240, 122, 66, 0); }
-  }
-  .rl-input.typed .rl-send {
-    background: var(--accent);
-  }
-  .rl-input.typed .rl-send svg {
-    stroke: #0e0e0e;
   }
 
   @media (max-width: 720px) {
@@ -400,270 +413,102 @@ const steps = [
     .rl-d {
       display: none;
     }
-    .rl-chat {
-      height: 480px;
-    }
     .rl-track {
-      padding: 48px 18px 16px;
       font-size: 15px;
-      line-height: 23px;
+      line-height: 22px;
+    }
+    .rl-screen {
+      gap: 14px;
+      padding: 20px 16px 14px;
+    }
+    .rl-phrases {
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
     .rl-input {
-      margin: 4px 12px 12px;
+      margin: 0 12px 12px;
     }
     .rl #mandarinmaxxing-vocab th,
     .rl #mandarinmaxxing-vocab td {
-      padding-right: 20px !important;
+      padding-right: 16px !important;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .rl-msg,
-    .rl-user,
-    .rl-skip {
-      animation: none;
-    }
-    .rl-input.ready .rl-send {
-      animation: none;
+    .rl-track,
+    .rl-screen {
+      transition: none;
     }
   }
 </style>
 
 <script>
-  // The lesson as a list of beats. step: 0 Review, 1 Learn, 2 Practice. A "user" beat is typed into the
-  // reply box and then sent; a "claude" beat appears after a short "writing" tile.
-  type Beat =
-    | { step: number; kind: 'claude'; html: string; hold?: number }
-    | { step: number; kind: 'user'; text: string }
-    | { step: number; kind: 'table'; html: string; hold?: number }
-    | { step: number; kind: 'skip'; text: string };
-
-  const zh = (h: string, p: string) => `<span class="zh-pair"><b class="zh">${h}</b><i>${p}</i></span>`;
-  const phrase = (h: string, p: string, m: string) =>
-    `<span class="zh-pair"><b class="zh">${h}</b><i>${p}</i><span>${m}</span></span>`;
-
-  const BEATS: Beat[] = [
-    { step: 0, kind: 'user', text: 'Next lesson' },
-    {
-      step: 0,
-      kind: 'claude',
-      html: `<p><b>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</b></p>
-        <p><b>Review 1 of 3</b></p><p>Translate into Mandarin:<br>What do you want to buy this afternoon?</p>`,
-    },
-    { step: 0, kind: 'user', text: '你今天下午想买什么？' },
-    { step: 0, kind: 'claude', html: `<p><span class="ok">Right.</span></p><p><b>Review 2 of 3</b></p><p>Mom went shopping this morning.</p>` },
-    { step: 0, kind: 'user', text: '妈妈上午去买东西了。' },
-    { step: 0, kind: 'claude', html: `<p><span class="ok">Right.</span></p><p><b>Review 3 of 3</b></p><p>This shop has tasty baozi.</p>` },
-    { step: 0, kind: 'user', text: '这个店有好吃的包子。' },
-    {
-      step: 1,
-      kind: 'table',
-      hold: 5200,
-      html: `<p><span class="ok">Good.</span> Now the new words.</p>
-        <div data-rl-slot></div>
-        <p><b>Useful phrases</b></p>
-        <div class="rl-phrases">
-          ${phrase('多少钱？', 'Duōshao qián?', 'How much is it?')}
-          ${phrase('太贵了！', 'Tài guì le!', 'It’s too expensive! (swap 贵 for another word)')}
-          ${phrase('便宜一点儿，可以吗？', 'Piányi yìdiǎnr, kěyǐ ma?', 'Can you make it a bit cheaper?')}
-        </div>`,
-    },
-    {
-      step: 2,
-      kind: 'claude',
-      html: `<p><b>Round 1 · 1 of 4</b></p><p>Translate into Mandarin:<br>How much are the dumplings?</p>`,
-    },
-    { step: 2, kind: 'user', text: '饺子多少钱？' },
-    { step: 2, kind: 'claude', html: `<p><span class="ok">Right.</span></p><p><b>Round 1 · 2 of 4</b></p><p>Apples are too expensive, I won’t buy them.</p>` },
-    { step: 2, kind: 'user', text: '苹果太贵，我不买了。' },
-    {
-      step: 2,
-      kind: 'claude',
-      hold: 3600,
-      html: `<p>Close. You wrote:</p>
-        <p class="rl-quote">苹果太贵，我不买了。</p>
-        <p><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
-        ${zh('苹果太贵了，我不买了。', 'Píngguǒ tài guì le, wǒ bù mǎi le.')}`,
-    },
-    { step: 2, kind: 'skip', text: 'Two more translations' },
-    {
-      step: 2,
-      kind: 'claude',
-      html: `<p><b>Round 2 · 1 of 2</b></p><p>Answer in Mandarin:</p>
-        ${zh('你今天的午饭多少钱？', 'Nǐ jīntiān de wǔfàn duōshao qián?')}
-        <p>Answer, and say if it was expensive.</p>`,
-    },
-    { step: 2, kind: 'user', text: '我今天吃了面条儿，十五块钱，不贵。' },
-    { step: 2, kind: 'claude', html: `<p><span class="ok">Good, and natural.</span></p>` },
-    { step: 2, kind: 'skip', text: 'One more situation' },
-    {
-      step: 2,
-      kind: 'claude',
-      html: `<p><b>Round 3 · 2 of 2</b></p><p>At a fruit stand. You want apples, but not at any price.</p>
-        ${zh('你好！你要买什么？', 'Nǐ hǎo! Nǐ yào mǎi shénme?')}`,
-    },
-    { step: 2, kind: 'user', text: '我想买苹果。多少钱？' },
-    { step: 2, kind: 'claude', html: zh('一个五块钱。', 'Yí ge wǔ kuài qián.') },
-    { step: 2, kind: 'user', text: '太贵了！便宜一点儿，可以吗？' },
-    { step: 2, kind: 'claude', html: zh('可以，四块钱一个。你要几个？', 'Kěyǐ, sì kuài qián yí ge. Nǐ yào jǐ ge?') },
-    { step: 2, kind: 'user', text: '我要两个。' },
-    {
-      step: 2,
-      kind: 'claude',
-      hold: 1000,
-      html: `<p><span class="ok">Good.</span> That’s the part.</p><p>Next time: HSK 1, Lesson 13, part 3.<br>Start the next part now?</p>`,
-    },
-  ];
-
   const root = document.querySelector<HTMLElement>('[data-rl]');
-  if (root) init(root);
-
-  function init(root: HTMLElement) {
-    const chat = root.querySelector<HTMLElement>('[data-rl-chat]')!;
+  if (root) {
+    const view = root.querySelector<HTMLElement>('[data-rl-view]')!;
     const track = root.querySelector<HTMLElement>('[data-rl-track]')!;
-    const empty = root.querySelector<HTMLElement>('[data-rl-empty]')!;
-    const input = root.querySelector<HTMLButtonElement>('[data-rl-input]')!;
-    const text = root.querySelector<HTMLElement>('[data-rl-text]')!;
-    const hold = root.querySelector<HTMLElement>('[data-rl-hold]')!;
-    const stepBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    let cur = 0;
+    let lastH = -1;
 
-    let run = 0; // bumps on every restart: old loops see it changed and stop
-    let state: 'idle' | 'playing' | 'done' = 'idle';
-    let visible = false;
-    new IntersectionObserver((e) => (visible = e[0].isIntersecting), { threshold: 0.25 }).observe(chat);
-
-    // a wait that pauses while the window is off screen or the tab is hidden, and ends early on restart
-    const wait = (ms: number, id: number) =>
-      new Promise<boolean>((res) => {
-        let left = reduce ? Math.min(ms, 150) : ms;
-        let last = performance.now();
-        const tick = (now: number) => {
-          if (id !== run) return res(false);
-          if (visible && !document.hidden) left -= now - last;
-          last = now;
-          if (left <= 0) res(true);
-          else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+    function go(i: number, instant = false) {
+      cur = i;
+      if (instant) track.style.transition = 'none';
+      track.style.transform = `translateY(${-screens[i].offsetTop}px)`;
+      if (instant) {
+        void track.offsetHeight;
+        track.style.transition = '';
+      }
+      screens.forEach((s, k) => s.classList.toggle('on', k === i));
+      btns.forEach((b, k) => {
+        b.classList.toggle('on', k === i);
+        b.setAttribute('aria-selected', String(k === i));
       });
-
-    const setStep = (s: number) =>
-      stepBtns.forEach((b, i) => {
-        b.classList.toggle('on', i === s);
-        b.classList.toggle('done', i < s);
-        b.setAttribute('aria-selected', String(i === s));
-      });
-
-    const toBottom = (smooth: boolean) => chat.scrollTo({ top: chat.scrollHeight, behavior: smooth && !reduce ? 'smooth' : 'auto' });
-
-    const setInput = (mode: 'ready' | 'typing' | 'busy' | 'again', value = '') => {
-      input.classList.remove('ready', 'typed');
-      text.classList.remove('placeholder');
-      input.disabled = mode === 'typing' || mode === 'busy';
-      if (mode === 'ready') {
-        input.classList.add('ready');
-        text.textContent = 'Next lesson';
-        input.setAttribute('aria-label', 'Send: start the lesson');
-      } else if (mode === 'again') {
-        input.classList.add('ready');
-        text.textContent = 'Watch again ↻';
-        input.setAttribute('aria-label', 'Watch the lesson again');
-      } else {
-        text.textContent = value || 'Reply';
-        if (!value) text.classList.add('placeholder');
-        else input.classList.add('typed');
-      }
-    };
-
-    const clear = () => {
-      const t = document.getElementById('mandarinmaxxing-vocab');
-      if (t && t.parentElement !== hold) hold.appendChild(t);
-      track.replaceChildren();
-    };
-
-    const render = (b: Beat): HTMLElement => {
-      const el = document.createElement('div');
-      if (b.kind === 'user') {
-        el.className = 'rl-user';
-        el.lang = /[一-鿿]/.test(b.text) ? 'zh-Hans' : 'en';
-        el.textContent = b.text;
-      } else if (b.kind === 'skip') {
-        el.className = 'rl-skip';
-        el.textContent = `· · ·  ${b.text}  · · ·`;
-      } else {
-        el.className = 'rl-msg';
-        el.innerHTML = b.html;
-        const slot = el.querySelector('[data-rl-slot]');
-        const t = document.getElementById('mandarinmaxxing-vocab');
-        if (slot && t) slot.replaceWith(t);
-      }
-      return el;
-    };
-
-    // play from beat `from`; everything before it is shown at once (used when a step is clicked)
-    async function play(from: number) {
-      const id = ++run;
-      state = 'playing';
-      clear();
-      for (let i = 0; i < from; i++) {
-        const el = render(BEATS[i]);
-        el.style.animation = 'none';
-        track.appendChild(el);
-      }
-      toBottom(false);
-      for (let i = from; i < BEATS.length; i++) {
-        const b = BEATS[i];
-        setStep(b.step);
-        if (b.kind === 'user') {
-          // the very first message is already in the box: it is sent by the visitor's click
-          if (i > 0) {
-            setInput('typing');
-            if (!(await wait(500, id))) return;
-            const chars = [...b.text];
-            for (let c = 1; c <= chars.length; c++) {
-              setInput('typing', chars.slice(0, c).join(''));
-              if (!(await wait(/[一-鿿]/.test(chars[c - 1]) ? 120 : 45, id))) return;
-            }
-            if (!(await wait(350, id))) return;
-          }
-          setInput('busy');
-          track.appendChild(render(b));
-          toBottom(true);
-          if (!(await wait(350, id))) return;
-        } else if (b.kind === 'skip') {
-          track.appendChild(render(b));
-          toBottom(true);
-          if (!(await wait(900, id))) return;
-        } else {
-          const think = document.createElement('div');
-          think.className = 'rl-think';
-          track.appendChild(think);
-          toBottom(true);
-          if (!(await wait(b.kind === 'table' ? 1100 : 750, id))) return;
-          think.replaceWith(render(b));
-          toBottom(true);
-          if (!(await wait(b.hold ?? 1600, id))) return;
-        }
-      }
-      state = 'done';
-      setInput('again');
     }
 
-    const firstOfStep = (s: number) => {
-      const i = BEATS.findIndex((b) => b.step === s);
-      return s === 0 ? 0 : i;
+    // the window takes the height of the tallest screen's content, so no screen ever needs scrolling
+    const fit = () => {
+      const h = Math.ceil(
+        Math.max(
+          ...screens.map((s) => {
+            const cs = getComputedStyle(s);
+            const kids = [...s.children] as HTMLElement[];
+            const gap = parseFloat(cs.rowGap) || 0;
+            const content = kids.reduce((a, k) => a + k.getBoundingClientRect().height, 0) + gap * (kids.length - 1);
+            return content + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+          }),
+        ),
+      );
+      if (h !== lastH) {
+        lastH = h;
+        root.style.setProperty('--rl-h', `${h}px`);
+      }
+      go(cur, true);
     };
 
-    input.addEventListener('click', () => {
-      if (state === 'playing') return;
-      play(0);
+    btns.forEach((b, i) => b.addEventListener('click', () => go(i)));
+    root.addEventListener('keydown', (e) => {
+      if (!(e.target as HTMLElement).matches('[data-step]')) return;
+      let n = cur;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = Math.min(cur + 1, 2);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = Math.max(cur - 1, 0);
+      else return;
+      e.preventDefault();
+      btns[n].focus();
+      go(n);
     });
-    stepBtns.forEach((b, s) =>
-      b.addEventListener('click', () => {
-        play(firstOfStep(s));
-      }),
-    );
 
-    setInput('ready');
+    fit();
+    // vocab.js and the web fonts change the table's size once they load; the width changes the wrapping
+    let raf = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fit);
+    }).observe(root.querySelector('#mandarinmaxxing-vocab') ?? track);
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fit);
+    });
+    document.fonts?.ready.then(fit);
   }
 </script>
