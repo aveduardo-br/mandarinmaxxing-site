@@ -6,14 +6,16 @@
 // line uses the two left out (一点儿, 可以).
 // The chat never scrolls and nothing is typed. It is cut into three screens, one per step of the skill:
 // Review (last part's words in new sentences), Learn (the vocabulary table and useful phrases) and
-// Practice (a correction from round 1 and the conversation that closes round 3). Each screen is already
+// Practice (a correction from round 1, then the listening step: the narration clip with its questions). Each screen is already
 // complete; picking a step slides the conversation down (or up) to that screen. The window takes the
 // height of the tallest screen, so every screen fits without scrolling.
 // The vocabulary table is the course's own: the markup of lesson-format.md and the skill's web/vocab.js
 // (pinned to SKILL_VERSION), so it has the Kaiti font, stroke order on hover and the word's sound on
 // click, as in a lesson. Here its rows are a little tighter so the whole screen fits.
 // Messages follow lesson-format.md: counters in bold, Hanzi in bold, pinyin in italics, corrections with
-// the learner's answer in a blockquote. Audio is left out for now.
+// the learner's answer in a blockquote. The clip (public/audio/lesson-13-apples.mp3) is a narration as
+// audio.md asks: one speaker, first person, only met words (checked with check_plan.py), in the course's
+// voice; its script is not shown, as in a lesson.
 import Section from '../Section.astro';
 import { SKILL_VERSION } from '../../data/site';
 
@@ -41,13 +43,13 @@ const NOTES = [
   { step: 1, side: 'l', at: 'hanzi', label: 'Hover and click', text: 'Hover a Hanzi to see how it’s written. Click it to hear how it sounds.' },
   { step: 1, side: 'r', at: 'phrase', label: 'Chunks', text: 'Ready-made phrases: swap one word and they still work.' },
   { step: 2, side: 'l', at: 'fix', label: 'Corrections', text: 'Only what went wrong is pointed out, then the whole sentence, fixed.' },
-  { step: 2, side: 'r', at: 'talk', label: 'A conversation', text: 'Claude plays the other person and answers what you actually wrote.' },
+  { step: 2, side: 'r', at: 'talk', label: 'Listening', text: 'A short clip in a native voice, made only of words you’ve met. Optional.' },
 ];
 
 const steps = [
   { title: 'Review', desc: 'Last time’s words come back in new sentences.' },
   { title: 'Learn', desc: 'A few new words, and phrases that use them.' },
-  { title: 'Practice', desc: 'Three rounds: translate, answer, then talk.' },
+  { title: 'Practice', desc: 'Three rounds of writing, then listening.' },
 ];
 ---
 
@@ -137,7 +139,7 @@ const steps = [
           <!-- 3 · Practice -->
           <div class="rl-screen" id="rl-screen-2" role="tabpanel" data-screen>
             <div class="rl-msg">
-              <p><b>Round 1 · 2 of 4</b></p>
+              <p><b>Round 1 · 5 of 5</b></p>
               <p>Apples are too expensive, I won’t buy them.</p>
             </div>
             <div class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
@@ -147,14 +149,24 @@ const steps = [
               <p data-note-alt="fix"><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
               <span class="zh-pair"><b class="zh" lang="zh-Hans">苹果太贵了，我不买了。</b><i>Píngguǒ tài guì le, wǒ bù mǎi le.</i></span>
             </div>
-            <p class="rl-skip">· · ·  later, in round 3  · · ·</p>
+            <p class="rl-skip">· · ·  after round 3, listening  · · ·</p>
             <div class="rl-msg">
-              <p data-note-at="talk">At a fruit stand. You want apples, but not at any price.</p>
-              <span class="zh-pair"><b class="zh" lang="zh-Hans">一个五块钱。</b><i>Yí ge wǔ kuài qián.</i></span>
-            </div>
-            <div class="rl-user" lang="zh-Hans">太贵了！三块钱，好吗？</div>
-            <div class="rl-msg">
-              <span class="zh-pair"><b class="zh" lang="zh-Hans">好，三块钱一个。你要几个？</b><i>Hǎo, sān kuài qián yí ge. Nǐ yào jǐ ge?</i></span>
+              <p data-note-at="talk"><b>Audio 1 · Buying apples</b></p>
+              <div class="rl-audio" data-rl-audio>
+                <button class="rl-play" type="button" aria-label="Play the clip" data-rl-play>
+                  <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>
+                  <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9h-2.5zM7 1.5h2.5v9h-2.5z" /></svg>
+                </button>
+                <div class="rl-bar2" data-rl-seek><i data-rl-fill></i></div>
+                <span class="rl-time" data-rl-time>0:00</span>
+                <audio preload="none" src="/audio/lesson-13-apples.mp3" data-rl-clip></audio>
+              </div>
+              <p>Listen, then answer all three:</p>
+              <ol class="rl-qs">
+                <li>Why didn’t the speaker buy apples in the morning?</li>
+                <li>Where did they buy them in the end, and how many?</li>
+                <li>What is the plan for tonight?</li>
+              </ol>
             </div>
           </div>
         </div>
@@ -503,6 +515,67 @@ const steps = [
     padding: 8px 16px;
     line-height: 22px;
   }
+  /* the listening clip: a tile to play it, a thin line of progress, the time */
+  .rl-audio {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px 8px 8px;
+    border: 1px solid var(--outline);
+    background: var(--card);
+    max-width: 360px;
+  }
+  .rl-play {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: var(--accent);
+    color: #0e0e0e;
+    cursor: pointer;
+  }
+  .rl-play svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+  .rl-play .i-pause,
+  .rl-audio.playing .i-play {
+    display: none;
+  }
+  .rl-audio.playing .i-pause {
+    display: block;
+  }
+  .rl-bar2 {
+    flex: 1;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    background: linear-gradient(var(--divider), var(--divider)) center / 100% 2px no-repeat;
+  }
+  .rl-bar2 i {
+    display: block;
+    height: 2px;
+    width: 0;
+    background: var(--accent);
+  }
+  .rl-time {
+    font-family: var(--f-mono);
+    font-size: var(--fs-label);
+    color: var(--muted-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .rl-qs {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
   .rl-skip {
     margin: 0;
     align-self: center;
@@ -650,6 +723,34 @@ const steps = [
 <script>
   const root = document.querySelector<HTMLElement>('[data-rl]');
   if (root) {
+    // the listening clip of the Practice screen: play and pause, a line of progress you can click, the time
+    const box = root.querySelector<HTMLElement>('[data-rl-audio]');
+    const clip = root.querySelector<HTMLAudioElement>('[data-rl-clip]');
+    if (box && clip) {
+      const fill = box.querySelector<HTMLElement>('[data-rl-fill]')!;
+      const time = box.querySelector<HTMLElement>('[data-rl-time]')!;
+      const seek = box.querySelector<HTMLElement>('[data-rl-seek]')!;
+      const btn = box.querySelector<HTMLButtonElement>('[data-rl-play]')!;
+      const show = () => {
+        const d = clip.duration || 0;
+        const t = clip.currentTime;
+        fill.style.width = d ? `${(t / d) * 100}%` : '0';
+        const left = Math.max(0, Math.round(clip.paused && !t ? d : t));
+        time.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      };
+      btn.addEventListener('click', () => (clip.paused ? clip.play().catch(() => {}) : clip.pause()));
+      clip.addEventListener('play', () => { box.classList.add('playing'); btn.setAttribute('aria-label', 'Pause the clip'); });
+      clip.addEventListener('pause', () => { box.classList.remove('playing'); btn.setAttribute('aria-label', 'Play the clip'); });
+      clip.addEventListener('ended', () => { clip.currentTime = 0; show(); });
+      clip.addEventListener('timeupdate', show);
+      clip.addEventListener('loadedmetadata', show);
+      seek.addEventListener('click', (e) => {
+        const r = seek.getBoundingClientRect();
+        if (clip.duration) clip.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * clip.duration;
+      });
+      // leaving the Practice screen stops the clip
+      root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.step !== '2') clip.pause(); }));
+    }
     const view = root.querySelector<HTMLElement>('[data-rl-view]')!;
     const track = root.querySelector<HTMLElement>('[data-rl-track]')!;
     const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
