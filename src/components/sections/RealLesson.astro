@@ -306,14 +306,15 @@ const steps = [
     font-size: 15px;
     line-height: 22px;
   }
-  /* one screen = one step; each is as tall as the window, its messages at the bottom like a chat */
+  /* one screen = one step; each is as tall as the window, its messages centred in it, the same room above
+     and below. Spacing: 24 px between turns (Claude / the learner), 8 px between lines of one message. */
   .rl-screen {
     min-height: var(--rl-h, 600px);
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    gap: 14px;
-    padding: 24px 32px 16px;
+    justify-content: center;
+    gap: 24px;
+    padding: 28px 32px;
     opacity: 0.2;
     transition: opacity 0.6s ease;
   }
@@ -323,7 +324,7 @@ const steps = [
   .rl-msg {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
   .rl-msg p {
     margin: 0;
@@ -390,7 +391,7 @@ const steps = [
   }
   /* the course's table (vocab.js gives it its look), with tighter rows than in a lesson */
   .rl #mandarinmaxxing-vocab {
-    padding: 0 0 4px !important;
+    padding: 0 0 12px !important;
     color: #ececec;
     --text-secondary: #9a9a9a;
     --border: #2c2c2c;
@@ -401,7 +402,7 @@ const steps = [
     font-weight: 600;
     line-height: 24px;
     letter-spacing: 0;
-    margin: 0 0 4px;
+    margin: 0 0 8px;
     color: #ececec;
   }
   .rl #mandarinmaxxing-vocab th,
@@ -426,7 +427,7 @@ const steps = [
     justify-content: space-between;
     gap: 12px;
     margin: 0 20px 20px;
-    padding: 10px 10px 10px 16px;
+    padding: 9px 9px 9px 16px;
     background: #2a2a2a;
     border: 1px solid #3b3b3b;
     border-radius: 14px;
@@ -477,8 +478,8 @@ const steps = [
       line-height: 21px;
     }
     .rl-screen {
-      gap: 12px;
-      padding: 18px 16px 12px;
+      gap: 18px;
+      padding: 20px 16px;
     }
     .rl-share {
       display: none;
