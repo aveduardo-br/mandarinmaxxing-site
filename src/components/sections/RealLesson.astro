@@ -31,6 +31,18 @@ const PHRASES = [
 ];
 const vocabJs = `https://cdn.jsdelivr.net/gh/aveduardo-br/mandarinmaxxing@${SKILL_VERSION.replace(/^v?/, 'v')}/skills/mandarinmaxxing/web/vocab.js`;
 
+// Notes that float beside the window on wide screens and say how the lesson is made. `at` names the element
+// of that step's screen they sit next to (data-note-at). A left note moves to the right when the left margin
+// is too narrow (the side nav is there); where neither side has room (tablets, phones) they're left out.
+const NOTES = [
+  { step: 0, side: 'r', at: 'review', label: 'Review first', text: 'Every part opens with the last part’s words, in sentences you haven’t seen.' },
+  { step: 0, side: 'l', at: 'write', label: 'You write it', text: 'Answers are typed in Mandarin. Pinyin is fine at the start.' },
+  { step: 1, side: 'r', at: 'table', label: 'Hover and click', text: 'Hover a Hanzi to watch its strokes. Click it to hear the word.' },
+  { step: 1, side: 'r', at: 'phrases', label: 'Chunks', text: 'Ready-made phrases: swap one word and they still work.' },
+  { step: 2, side: 'l', at: 'answer', label: 'Corrections', text: 'Only what went wrong is pointed out, then the whole sentence, fixed.' },
+  { step: 2, side: 'r', at: 'talk', label: 'A conversation', text: 'Claude plays the other person and answers what you actually wrote.' },
+];
+
 const steps = [
   { title: 'Review', desc: 'Last time’s words come back in new sentences.' },
   { title: 'Learn', desc: 'A few new words and phrases. Hover a Hanzi.' },
@@ -58,6 +70,15 @@ const steps = [
       ))}
     </div>
 
+    <div class="rl-stage" data-rl-stage>
+    <div class="rl-notes" aria-hidden="true">
+      {NOTES.map((n) => (
+        <div class:list={['rl-note', n.side]} data-note={n.step} data-at={n.at}>
+          <span class="e">{n.label}</span>
+          <span class="t">{n.text}</span>
+        </div>
+      ))}
+    </div>
     <div class="rl-win">
       <div class="rl-bar" aria-hidden="true">
         <span class="rl-dots"><i></i><i></i><i></i></span>
@@ -68,8 +89,7 @@ const steps = [
         <div class="rl-track" data-rl-track>
           <!-- 1 · Review -->
           <div class="rl-screen on" id="rl-screen-0" role="tabpanel" data-screen>
-            <div class="rl-user" lang="en">Next lesson</div>
-            <div class="rl-msg">
+            <div class="rl-msg" data-note-at="review">
               <p><b>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</b></p>
               <p><b>Review 1 of 3</b></p>
               <p>Translate into Mandarin:<br />What do you want to buy this afternoon?</p>
@@ -80,7 +100,7 @@ const steps = [
               <p><b>Review 2 of 3</b></p>
               <p>Mom went shopping this morning.</p>
             </div>
-            <div class="rl-user" lang="zh-Hans">妈妈上午去买东西了。</div>
+            <div class="rl-user" lang="zh-Hans" data-note-at="write">妈妈上午去买东西了。</div>
             <div class="rl-msg">
               <p><span class="ok">Right.</span></p>
               <p><b>Review 3 of 3</b></p>
@@ -93,7 +113,7 @@ const steps = [
           <div class="rl-screen" id="rl-screen-1" role="tabpanel" data-screen>
             <div class="rl-msg">
               <p><span class="ok">Good.</span> Now the new words.</p>
-              <section id="mandarinmaxxing-vocab">
+              <section id="mandarinmaxxing-vocab" data-note-at="table">
                 <h2>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</h2>
                 <table>
                   <thead><tr><th scope="col">Hanzi</th><th scope="col">Pinyin</th><th scope="col">Meaning</th></tr></thead>
@@ -105,7 +125,7 @@ const steps = [
                 </table>
               </section>
               <p><b>Useful phrases</b></p>
-              <div class="rl-phrases">
+              <div class="rl-phrases" data-note-at="phrases">
                 {PHRASES.map(([h, p, m]) => (
                   <span class="zh-pair"><b class="zh" lang="zh-Hans">{h}</b><i>{p}</i><span>{m}</span></span>
                 ))}
@@ -119,16 +139,16 @@ const steps = [
               <p><b>Round 1 · 2 of 4</b></p>
               <p>Apples are too expensive, I won’t buy them.</p>
             </div>
-            <div class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
+            <div class="rl-user" lang="zh-Hans" data-note-at="answer">苹果太贵，我不买了。</div>
             <div class="rl-msg">
               <p>Close. You wrote:</p>
-              <p class="rl-quote" lang="zh-Hans">苹果太贵，我不买了。</p>
+              <p class="rl-quote" lang="zh-Hans" data-note-at="fix">苹果太贵，我不买了。</p>
               <p><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
               <span class="zh-pair"><b class="zh" lang="zh-Hans">苹果太贵了，我不买了。</b><i>Píngguǒ tài guì le, wǒ bù mǎi le.</i></span>
             </div>
             <p class="rl-skip">· · ·  later, in round 3  · · ·</p>
             <div class="rl-msg">
-              <p>At a fruit stand. You want apples, but not at any price.</p>
+              <p data-note-at="talk">At a fruit stand. You want apples, but not at any price.</p>
               <span class="zh-pair"><b class="zh" lang="zh-Hans">一个五块钱。</b><i>Yí ge wǔ kuài qián.</i></span>
             </div>
             <div class="rl-user" lang="zh-Hans">太贵了！三块钱，好吗？</div>
@@ -142,6 +162,7 @@ const steps = [
         <span class="rl-text">Reply</span>
         <span class="rl-send"><svg viewBox="0 0 18 18"><path d="M9 14.5V3.5M4 8.5 9 3.5l5 5" /></svg></span>
       </div>
+    </div>
     </div>
   </div>
   <script is:inline defer src={vocabJs}></script>
@@ -228,6 +249,81 @@ const steps = [
   .rl-step:focus-visible {
     outline: 1px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  /* the floating notes: black labels like the ones in section 04 */
+  .rl-stage {
+    position: relative;
+  }
+  .rl-notes {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .rl-note {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 220px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s ease;
+  }
+  .rl-note.r {
+    left: calc(100% + 16px);
+  }
+  .rl-note.l {
+    right: calc(100% + 16px);
+    align-items: flex-end;
+  }
+  .rl-note[data-side='r'] {
+    left: calc(100% + 16px);
+    right: auto;
+    align-items: flex-start;
+  }
+  .rl-note.l[data-side='r'] .t {
+    text-align: left;
+  }
+  .rl-note.show {
+    opacity: 1;
+    transform: none;
+  }
+  .rl-note span {
+    display: block;
+    background: #000;
+    color: var(--text);
+    font-family: var(--f-body);
+  }
+  .rl-note .e {
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  .rl-note .t {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    padding: 8px 10px;
+    color: var(--text-soft);
+  }
+  .rl-note.l .t {
+    text-align: right;
+  }
+  /* the right-hand notes need room in the margin: below that width they're left out */
+  @media (max-width: 1179px) {
+    .rl-notes {
+      display: none;
+    }
   }
 
   /* the Claude window: it never scrolls; the track slides to the chosen screen */
@@ -519,8 +615,49 @@ const steps = [
     const track = root.querySelector<HTMLElement>('[data-rl-track]')!;
     const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
     const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const stage = root.querySelector<HTMLElement>('[data-rl-stage]')!;
+    const notes = [...root.querySelectorAll<HTMLElement>('[data-note]')];
+    const nav = document.querySelector<HTMLElement>('.sidenav');
     let cur = 0;
     let lastH = -1;
+    let noteTimer = 0;
+
+    // place the notes of step i next to their element, as it will sit once the slide has ended
+    const placeNotes = (i: number) => {
+      const st = stage.getBoundingClientRect();
+      const navRight = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().right : 0;
+      const leftRoom = st.left - navRight;
+      const viewTop = view.getBoundingClientRect().top - st.top;
+      const screen = screens[i];
+      const sTop = screen.getBoundingClientRect().top;
+      const placed: { side: string; top: number; bottom: number }[] = [];
+      notes
+        .filter((n) => Number(n.dataset.note) === i)
+        .forEach((n) => {
+          const at = screen.querySelector<HTMLElement>(`[data-note-at="${n.dataset.at}"]`);
+          if (!at) return;
+          const side = n.classList.contains('l') && leftRoom < 252 ? 'r' : n.classList.contains('l') ? 'l' : 'r';
+          n.dataset.side = side;
+          let top = viewTop + (at.getBoundingClientRect().top - sTop);
+          const h = n.offsetHeight;
+          // keep two notes on the same side from overlapping
+          placed.filter((q) => q.side === side).forEach((q) => {
+            if (top < q.bottom + 12 && top + h > q.top) top = q.bottom + 12;
+          });
+          placed.push({ side, top, bottom: top + h });
+          n.style.top = `${top}px`;
+        });
+    };
+    const showNotes = (i: number, delay: number) => {
+      clearTimeout(noteTimer);
+      notes.forEach((n) => n.classList.remove('show'));
+      noteTimer = window.setTimeout(() => {
+        placeNotes(i);
+        notes
+          .filter((n) => Number(n.dataset.note) === i)
+          .forEach((n, k) => setTimeout(() => cur === i && n.classList.add('show'), k * 180));
+      }, delay);
+    };
 
     function go(i: number, instant = false) {
       cur = i;
@@ -531,6 +668,7 @@ const steps = [
         track.style.transition = '';
       }
       screens.forEach((s, k) => s.classList.toggle('on', k === i));
+      showNotes(i, instant ? 0 : 650);
       btns.forEach((b, k) => {
         b.classList.toggle('on', k === i);
         b.setAttribute('aria-selected', String(k === i));
