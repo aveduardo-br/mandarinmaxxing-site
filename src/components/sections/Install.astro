@@ -105,12 +105,23 @@ const NOTES = [
             <div class="scr" data-ins-screen aria-hidden="true">
               <div class="back">← Plugins</div>
               <div class="h-sans">Upload a plugin</div>
+              <p class="udesc">Add a plugin to your workspace from a .zip or .plugin archive, or a skill from a .skill, .zip, or .md file.</p>
+              <div class="uinfo">
+                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 7.5v3M8 5.3v.2" /></svg>
+                Only upload plugins you trust, because Anthropic doesn’t control what they do.
+              </div>
               <div class="lbl">Plugin file</div>
               <div class="zone">
-                <span class="ztext">Drag and drop plugin or skill files here, or browse</span>
+                <span class="zhint">
+                  <svg viewBox="0 0 16 16"><path d="M8 10.5V3m0 0L5.5 5.5M8 3l2.5 2.5M4 13h8" /></svg>
+                  Drag and drop plugin or skill files here, or browse — you can add several at once
+                </span>
                 <span class="file" data-n="file">{FILE}</span>
               </div>
-              <div class="btns" data-n="send-up"><span class="lightbtn hotbtn" data-go="3">Upload</span><span class="darkbtn">Cancel</span></div>
+              <p class="uhelp">A skill file is a SKILL.md, or a .skill or .zip that contains one</p>
+              <div class="btns">
+                <span class="lightbtn hotbtn" data-go="3">Upload</span><span class="darkbtn" data-n="send-up">Cancel</span><span class="uwait">Choose a file to continue.</span>
+              </div>
             </div>
             <!-- 4 · the project: the line in its Instructions, and the first message of a session in it -->
             <div class="scr proj" data-ins-screen>
@@ -706,11 +717,62 @@ const NOTES = [
     background: #1e1e1e;
     text-align: center;
   }
-  .ztext {
+  .zhint {
     grid-area: 1 / 1;
-    align-self: end;
-    color: #8a8a8a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 340px;
+    color: #9a9a9a;
+    font-size: 12px;
+    line-height: 17px;
+    transition: opacity 0.5s ease;
+  }
+  .zhint svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  .scr.has-file .zhint {
+    opacity: 0.12;
+  }
+  .udesc,
+  .uhelp {
+    color: #9a9a9a;
+    font-size: 12px;
+    line-height: 17px;
+  }
+  .uhelp {
     font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .uinfo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid #333;
+    border-radius: 10px;
+    color: #e6e6e6;
+  }
+  .uwait {
+    align-self: center;
+    margin-left: 6px;
+    color: #9a9a9a;
+    transition: opacity 0.5s ease;
+  }
+  .scr.has-file .uwait {
+    opacity: 0;
+  }
+  /* Upload is dim until there is a file, as in the app */
+  .hotbtn {
+    opacity: 0.35;
+    transition: opacity 0.5s ease;
+  }
+  .scr.has-file .hotbtn {
+    opacity: 1;
   }
   .file {
     grid-area: 1 / 1;
@@ -956,6 +1018,11 @@ const NOTES = [
     }
     .scr {
       padding: 14px;
+    }
+    .udesc,
+    .uhelp,
+    .uwait {
+      display: none;
     }
     .menu {
       right: 14px;
