@@ -1,120 +1,133 @@
 ---
-// Section 05 — Install. Four numbered steps for the Claude app (the main path), audio as an
-// optional extra, and the terminal command as a footnote for people who use coding agents.
-// Step 2 is drawn: three small mock-ups of the Claude app (Plugins in the sidebar, Add → Upload plugin,
-// the drop area) with a hand on what to click, pulsing one after the other. Button and menu names are
-// the ones in the Claude app as of December 2026 (Plugins → Add → Upload plugin).
+// Section 06 — Install. The download button first, then the path inside the Claude app, shown the way
+// section 03 shows a lesson: numbered steps on top, one app window under them. The window is a mock-up of
+// the Claude app (sidebar, Plugins page, Add menu, Upload a plugin, a project) with a hand on what to
+// click; clicking that spot, or a step, moves on. Names are the app's as of December 2026
+// (Plugins → Add → Upload plugin). Steps 4 and 5 keep their lines as real, copyable text under the window.
 import Section from '../Section.astro';
 import { SKILL_REPO, SKILL_ZIP, SKILL_ISSUES } from '../../data/site';
 
 const INSTRUCTIONS = 'Use the mandarinmaxxing skill. My course is saved in course.md.';
 const START = 'start mandarinmaxxing';
+const FILE = 'mandarinmaxxing-claude.zip';
+const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
 ---
 
-<Section id="install" num="06" title="Install" head="Four quick steps" sub="and you’re studying.">
+<Section id="install" num="06" title="Install" head="Download it," sub="then five clicks in Claude.">
   <p class="prose">You need a Claude account where you can add skills and create projects. The skill itself is free.</p>
 
-  <ol class="steps">
-    <li class="step">
-      <span class="n display" aria-hidden="true">1</span>
-      <div class="body">
-        <h3 class="display">Download the skill</h3>
-        <p>One file, <b>mandarinmaxxing-claude.zip</b>. Leave it as it is: you don’t need to open or unzip it.</p>
-        <a class="btn" href={SKILL_ZIP} data-cuelume-tap>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" /></svg>
-          Download for Claude
-        </a>
+  <div class="dl">
+    <a class="btn" href={SKILL_ZIP} data-cuelume-tap>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.500M8 10l3.5-3.5M3 13h10" /></svg>
+      Download for Claude
+    </a>
+    <p>One file, <b>{FILE}</b>. Leave it as it is: you don’t need to open or unzip it.</p>
+  </div>
+
+  <div class="ins" data-ins data-at="0">
+    <div class="ins-steps" role="tablist" aria-label="Steps to install">
+      {steps.map((t, i) => (
+        <button class:list={['rl-step', 'ins-step', { on: i === 0 }]} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-ins-step={i}>
+          <span class="rl-n" aria-hidden="true">{i + 1}</span>
+          <span class="rl-t">{t}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="rl-win ins-win" aria-hidden="true">
+      <div class="rl-bar"><span class="rl-dots"><i></i><i></i><i></i></span></div>
+      <div class="app">
+        <div class="side">
+          <div class="row"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>New</div>
+          <div class="row"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4" /><path d="m10 10 3 3" /></svg>Search</div>
+          <div class="row"><svg viewBox="0 0 16 16"><path d="M3 6h10v6.5H3zM4.5 4h7M5.5 2h5" /></svg>Projects</div>
+          <div class="row"><svg viewBox="0 0 16 16"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5" /><path d="M3 5.500v6a2 2 0 0 0 2 2h5" /></svg>Artifacts</div>
+          <div class="row"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3l2 1.5" /></svg>Scheduled</div>
+          <div class="row hot" data-go="1"><svg viewBox="0 0 16 16"><path d="M6 2v3m4-3v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14" /></svg>Plugins <span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></div>
+        </div>
+        <div class="main">
+          <!-- 1 · an empty chat; the hand is on Plugins, in the sidebar -->
+          <div class="scr on" data-ins-screen>
+            <div class="composer faint"><i class="bar w40"></i></div>
+          </div>
+          <!-- 2 · the Plugins page with the Add menu open -->
+          <div class="scr" data-ins-screen>
+            <div class="h-serif">Plugins</div>
+            <div class="tools">
+              <span class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4" /><path d="m10 10 3 3" /></svg>Search</span>
+              <span class="lightbtn">Add <i>⌄</i></span>
+            </div>
+            <div class="menu">
+              <div class="row hot" data-go="2"><svg viewBox="0 0 16 16"><path d="M8 11V3m0 0L5 6m3-3 3 3M3 13h10" /></svg>Upload plugin <span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></div>
+              <div class="row"><svg viewBox="0 0 16 16"><path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.500l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.500l.7-.7" /></svg>Add custom connector</div>
+              <hr />
+              <div class="row"><svg viewBox="0 0 16 16"><path d="m3 13 1-3.5 7-7 2.5 2.5-7 7z" /></svg>Create a plugin</div>
+              <div class="row"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 1 2.200 4.100L3 13z" /></svg>Create with Claude</div>
+              <hr />
+              <div class="row"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M2.5 8h11M8 2.500c2 2 2 9 0 11M8 2.500c-2 2-2 9 0 11" /></svg>Add marketplace</div>
+            </div>
+            <div class="chips"><span class="chip on">All</span><span class="chip">Connectors</span><span class="chip">Skills</span></div>
+            <i class="bar w30"></i><i class="bar w60"></i><i class="bar w50"></i>
+          </div>
+          <!-- 3 · Upload a plugin: the ZIP drops in the box -->
+          <div class="scr" data-ins-screen>
+            <div class="back">← Plugins</div>
+            <div class="h-sans">Upload a plugin</div>
+            <div class="lbl">Plugin file</div>
+            <div class="zone">
+              <span class="ztext">Drag and drop plugin or skill files here, or browse</span>
+              <span class="file">{FILE}<span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span>
+            </div>
+            <div class="btns"><span class="lightbtn hotbtn" data-go="3">Upload</span><span class="darkbtn">Cancel</span></div>
+          </div>
+          <!-- 4 · a project, with the line in its instructions -->
+          <div class="scr" data-ins-screen>
+            <div class="pname"><svg viewBox="0 0 16 16"><path d="M3 6h10v6.500H3zM4.5 4h7M5.5 2h5" /></svg>Mandarin</div>
+            <div class="pbox" data-go="4">
+              <span class="plabel">Instructions</span>
+              <span class="pline">{INSTRUCTIONS}<span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span>
+            </div>
+            <div class="composer faint"><i class="bar w40"></i></div>
+          </div>
+          <!-- 5 · a chat inside the project -->
+          <div class="scr" data-ins-screen>
+            <div class="pname"><svg viewBox="0 0 16 16"><path d="M3 6h10v6.500H3zM4.5 4h7M5.5 2h5" /></svg>Mandarin</div>
+            <div class="composer"><span>{START}</span><span class="send">↑<span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span></div>
+          </div>
+        </div>
       </div>
-    </li>
-    <li class="step">
-      <span class="n display" aria-hidden="true">2</span>
-      <div class="body">
-        <h3 class="display">Add it to Claude</h3>
-        <p>Three clicks in the Claude app, then drop the file you just downloaded.</p>
-        <ol class="shots">
-          <li class="shot">
-            <div class="ui ui-side" aria-hidden="true">
-              <i class="bar w60"></i>
-              <i class="bar w45"></i>
-              <div class="row hot">
-                <svg viewBox="0 0 16 16"><path d="M6 2v3m4-3v3M4 5h8v2.5a4 4 0 0 1-8 0zM8 11.5V14" /></svg>
-                Plugins
-                <span class="tap"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span>
-              </div>
-              <i class="bar w50"></i>
-            </div>
-            <p><b>Open Plugins</b> in the sidebar.</p>
-          </li>
-          <li class="shot">
-            <div class="ui ui-add" aria-hidden="true">
-              <div class="top"><span class="ttl">Plugins</span><span class="add">Add <i>⌄</i></span></div>
-              <div class="menu">
-                <div class="row hot">
-                  <svg viewBox="0 0 16 16"><path d="M8 11V3m0 0L5 6m3-3 3 3M3 13h10" /></svg>
-                  Upload plugin
-                  <span class="tap"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span>
-                </div>
-                <div class="row">
-                  <svg viewBox="0 0 16 16"><path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7" /></svg>
-                  Add custom connector
-                </div>
-              </div>
-            </div>
-            <p>Click <b>Add</b>, then <b>Upload plugin</b>.</p>
-          </li>
-          <li class="shot">
-            <div class="ui ui-drop" aria-hidden="true">
-              <div class="zone">
-                <span class="file">mandarinmaxxing-claude.zip<span class="tap"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span>
-              </div>
-              <span class="up">Upload</span>
-            </div>
-            <p><b>Drop the ZIP</b> in the box and click <b>Upload</b>.</p>
-          </li>
-        </ol>
+    </div>
+
+    <div class="ins-notes">
+      <div class="ins-note on" data-ins-note>
+        <p><b>Open Claude and click Plugins</b> in the sidebar.</p>
       </div>
-    </li>
-    <li class="step">
-      <span class="n display" aria-hidden="true">3</span>
-      <div class="body">
-        <h3 class="display">Create a project</h3>
+      <div class="ins-note" data-ins-note>
+        <p>Click <b>Add</b>, then <b>Upload plugin</b>.</p>
+      </div>
+      <div class="ins-note" data-ins-note>
+        <p>Drop <b>{FILE}</b> in the box and click <b>Upload</b>.</p>
+      </div>
+      <div class="ins-note" data-ins-note>
         <p>
-          The course has to live inside a project: that’s where it’s saved, and where every lesson happens. Create one,
-          name it whatever you like, for example “Mandarin”, and paste this line in the project’s instructions:
+          The course has to live <b>inside a project</b>: that’s where it’s saved, and where every lesson happens. Create
+          one, name it whatever you like, for example “Mandarin”, and paste this line in its instructions:
         </p>
         <div class="copy" data-copy-box>
           <code>{INSTRUCTIONS}</code>
           <button type="button" data-cuelume-tap data-copy={INSTRUCTIONS}>Copy</button>
         </div>
-        <div class="ui ui-proj" aria-hidden="true">
-          <div class="pname"><svg viewBox="0 0 16 16"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" /></svg>Mandarin</div>
-          <div class="pbox">
-            <span class="plabel">Instructions</span>
-            <span class="pline">Use the mandarinmaxxing skill. My course is saved in course.md.<span class="tap"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span>
-          </div>
-        </div>
       </div>
-    </li>
-    <li class="step">
-      <span class="n display" aria-hidden="true">4</span>
-      <div class="body">
-        <h3 class="display">Start</h3>
+      <div class="ins-note" data-ins-note>
         <p>Open a new chat <b>inside the project</b>, not a regular chat, and write:</p>
         <div class="copy" data-copy-box>
           <code>{START}</code>
           <button type="button" data-cuelume-tap data-copy={START}>Copy</button>
         </div>
-        <div class="ui ui-chat" aria-hidden="true">
-          <div class="pname"><svg viewBox="0 0 16 16"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.5 1.5h4.9A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" /></svg>Mandarin</div>
-          <div class="composer">
-            <span>start mandarinmaxxing</span>
-            <span class="send">↑<span class="tap"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span>
-          </div>
-        </div>
         <p>Come back to this project for every lesson. A chat outside it can’t see your course.</p>
       </div>
-    </li>
-  </ol>
+    </div>
+  </div>
 
   <div class="extra">
     <h3 class="display">Audio, if you want it</h3>
@@ -150,51 +163,44 @@ const START = 'start mandarinmaxxing';
       setTimeout(() => (btn.textContent = label), 1600);
     });
   });
+
+  // the steps: a tab, or the spot under the hand in the window, moves to a step
+  const ins = document.querySelector<HTMLElement>('[data-ins]');
+  if (ins) {
+    const tabs = [...ins.querySelectorAll<HTMLButtonElement>('[data-ins-step]')];
+    const screens = [...ins.querySelectorAll<HTMLElement>('[data-ins-screen]')];
+    const notes = [...ins.querySelectorAll<HTMLElement>('[data-ins-note]')];
+    const go = (n: number) => {
+      ins.dataset.at = String(n);
+      tabs.forEach((t, i) => { t.classList.toggle('on', i === n); t.setAttribute('aria-selected', i === n ? 'true' : 'false'); });
+      screens.forEach((s, i) => s.classList.toggle('on', i === n));
+      notes.forEach((s, i) => s.classList.toggle('on', i === n));
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+    ins.querySelectorAll<HTMLElement>('[data-go]').forEach((el) => el.addEventListener('click', () => go(Number(el.dataset.go))));
+  }
 </script>
 
 <style>
-  .steps {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .dl {
     display: flex;
-    flex-direction: column;
-  }
-  .step {
-    display: flex;
+    align-items: center;
     gap: 20px;
-    padding-block: 20px;
+    flex-wrap: wrap;
   }
-  /* step number: plain text, the same size as the step title, in the muted grey of the card numbers */
-  .n {
-    flex-shrink: 0;
-    width: 16px;
-    font-size: var(--fs-h4);
-    line-height: var(--lh-h4);
-    color: var(--muted);
+  .dl p {
+    flex: 1 1 240px;
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+    color: var(--text-soft);
   }
-  .body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+  b {
+    font-weight: 500;
+    color: var(--text);
   }
   h3 {
     font-size: var(--fs-h4);
     line-height: var(--lh-h4);
-    color: var(--text);
-  }
-  .body p,
-  .extra p {
-    font-size: var(--fs-body);
-    line-height: var(--lh-body);
-    color: var(--text-soft);
-    opacity: 0.8;
-  }
-  b {
-    font-weight: 500;
     color: var(--text);
   }
   .btn {
@@ -217,162 +223,256 @@ const START = 'start mandarinmaxxing';
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  /* Step 2, drawn: three mock-ups of the Claude app, each with a hand on what to click. The click
-     rings pulse one after the other, so the row reads left to right. */
-  .shots {
-    align-self: stretch;
-    list-style: none;
-    margin: 6px 0 0;
-    padding: 0;
+  .ins {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  /* the steps reuse the cards of section 03 (rl-step), five in a row, title only */
+  .ins-steps {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    counter-reset: shot;
-  }
-  .shot {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    counter-increment: shot;
-  }
-  .shot > p {
-    font-size: var(--fs-small);
-    line-height: var(--lh-small);
-    opacity: 1;
-    color: var(--text-soft);
-  }
-  .shot > p::before {
-    content: counter(shot) '. ';
-    color: var(--muted);
-  }
-  .ui {
-    position: relative;
-    height: 148px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
-    background: #181818;
-    border: 1px solid var(--outline);
-    border-radius: 12px;
-    box-shadow: 0 0 0 4px var(--card);
-    font-size: 13px;
-    line-height: 18px;
-    color: #e8e8e8;
-    user-select: none;
   }
-  .ui svg:not(.hand) {
+  .ins-step {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .ins-step :global(.rl-t) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* the window: a mock-up of the Claude app */
+  .ins-win {
+    user-select: none;
+    font-size: 12px;
+    line-height: 16px;
+    color: #e6e6e6;
+  }
+  .app {
+    display: flex;
+    height: 300px;
+  }
+  .app svg:not(.hand) {
     flex: none;
     width: 14px;
     height: 14px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.3;
+    stroke-width: 1.2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .ui .bar {
-    display: block;
-    height: 8px;
-    margin: 9px 10px;
-    border-radius: 4px;
-    background: #2a2a2a;
+  .side {
+    flex: none;
+    width: 168px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: #141414;
+    border-right: 1px solid #262626;
+    overflow: hidden;
+    transition:
+      width 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
+      padding 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
+      opacity 0.25s ease;
   }
-  .ui .w60 { width: 60%; }
-  .ui .w50 { width: 50%; }
-  .ui .w45 { width: 45%; }
-  .ui .row {
+  /* once Plugins is clicked the sidebar folds away, and the page takes the window */
+  .ins:not([data-at='0']) .side {
+    width: 0;
+    padding-inline: 0;
+    opacity: 0;
+    border-right-color: transparent;
+  }
+  .row {
     position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 10px;
-    border-radius: 8px;
+    padding: 6px 8px;
+    border-radius: 7px;
     white-space: nowrap;
   }
-  .ui .row.hot {
+  .row.hot {
     background: #2e2e2e;
   }
-  .ui-side {
-    justify-content: center;
-    gap: 2px;
+  [data-go] {
+    cursor: pointer;
   }
-  .ui-add .top {
+  .main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .scr {
+    position: absolute;
+    inset: 0;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease,
+      visibility 0s 0.3s;
+  }
+  .scr.on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0.15s, 0.15s, 0s;
+  }
+  .bar {
+    display: block;
+    flex: none;
+    height: 8px;
+    border-radius: 4px;
+    background: #262626;
+  }
+  .w30 { width: 30%; }
+  .w40 { width: 40%; }
+  .w50 { width: 50%; }
+  .w60 { width: 60%; }
+  .h-serif {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .h-sans {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .back,
+  .lbl {
+    color: #b4b4b4;
+  }
+  .lbl {
+    color: #e6e6e6;
+    font-weight: 500;
+  }
+  .tools {
+    display: flex;
+    gap: 10px;
+  }
+  .search {
+    flex: 1;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #222;
+    color: #8a8a8a;
   }
-  .ui-add .ttl {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 17px;
-  }
-  .ui-add .add {
-    padding: 4px 10px;
+  .lightbtn,
+  .darkbtn {
+    flex: none;
+    padding: 6px 12px;
     border-radius: 8px;
     background: #e4e4e4;
     color: #141414;
+    font-weight: 500;
   }
-  .ui-add .add i {
+  .lightbtn i {
     font-style: normal;
     opacity: 0.6;
   }
-  .ui-add .menu {
-    align-self: flex-end;
-    width: min(100%, 190px);
-    padding: 4px;
+  .darkbtn {
+    background: #2e2e2e;
+    color: #e6e6e6;
+  }
+  .hotbtn {
+    position: relative;
+  }
+  .menu {
+    position: absolute;
+    top: 92px;
+    right: 20px;
+    z-index: 1;
+    width: 196px;
+    padding: 5px;
     border: 1px solid #333;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #222;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
   }
-  .ui-add .menu .row {
-    padding: 6px 8px;
-    font-size: 12px;
+  .menu hr {
+    margin: 4px 8px;
+    border: 0;
+    border-top: 1px solid #343434;
   }
-  .ui-drop .zone {
+  .chips {
+    display: flex;
+    gap: 2px;
+    align-self: flex-start;
+    padding: 2px;
+    border-radius: 8px;
+    background: #202020;
+    margin-bottom: 8px;
+  }
+  .chip {
+    padding: 4px 9px;
+    border-radius: 6px;
+  }
+  .chip.on {
+    background: #333;
+  }
+  .zone {
+    position: relative;
     flex: 1;
     display: grid;
     place-items: center;
+    padding: 12px;
     border: 1px dashed #4a4a4a;
     border-radius: 10px;
     background: #1e1e1e;
+    text-align: center;
   }
-  .ui-drop .file {
+  .ztext {
+    grid-area: 1 / 1;
+    align-self: end;
+    color: #8a8a8a;
+    font-size: 11px;
+  }
+  .file {
+    grid-area: 1 / 1;
+    align-self: start;
     position: relative;
+    margin-top: 14px;
     padding: 5px 9px;
     border-radius: 6px;
     background: var(--accent);
     color: #0e0e0e;
     font-family: var(--f-mono);
-    font-size: 10px;
-    letter-spacing: -0.02em;
+    font-size: 11px;
     white-space: nowrap;
-    animation: shot-drop 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) 2.4s infinite backwards;
   }
-  .ui-drop .up {
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: #e4e4e4;
-    color: #141414;
+  .scr.on .file {
+    animation: ins-drop 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s infinite backwards;
   }
-  /* steps 3 and 4, drawn: the project with the line in its instructions, and a chat started inside it */
-  .ui-proj,
-  .ui-chat {
-    align-self: stretch;
-    height: auto;
-    max-width: 420px;
-    gap: 10px;
+  .btns {
+    display: flex;
+    gap: 8px;
   }
-  .ui .pname {
+  .pname {
     display: flex;
     align-items: center;
     gap: 8px;
+    font-size: 15px;
+    line-height: 20px;
     font-weight: 500;
   }
-  .ui .pname svg {
+  .pname svg {
     color: var(--accent);
   }
-  .ui .pbox {
+  .pbox {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -381,32 +481,40 @@ const START = 'start mandarinmaxxing';
     border-radius: 10px;
     background: #1e1e1e;
   }
-  .ui .plabel {
+  .plabel {
     font-size: 11px;
     color: #9a9a9a;
   }
-  .ui .pline {
+  .pline {
     position: relative;
-    padding-right: 20px;
+    padding-right: 24px;
     font-family: var(--f-mono);
     font-size: 11px;
-    line-height: 16px;
   }
-  .ui .composer {
+  .composer {
+    margin-top: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    min-height: 44px;
     padding: 8px 8px 8px 14px;
     border: 1px solid #333;
     border-radius: 14px;
     background: #222;
+    font-size: 13px;
   }
-  .ui .send {
+  .composer.faint {
+    opacity: 0.6;
+  }
+  .composer .bar {
+    background: #333;
+  }
+  .send {
     position: relative;
     flex: none;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     display: grid;
     place-items: center;
     border-radius: 8px;
@@ -414,24 +522,19 @@ const START = 'start mandarinmaxxing';
     color: #0e0e0e;
     font-weight: 600;
   }
-  .ui .send .tap {
-    right: -12px;
-    top: 60%;
-  }
-  .ui-proj .tap::before { animation-delay: 0.6s; }
-  .ui-chat .tap::before { animation-delay: 1.8s; }
   /* the hand, and the ring of its click */
   .tap {
     position: absolute;
-    right: 6px;
+    right: 8px;
     top: 50%;
     width: 22px;
     height: 22px;
     pointer-events: none;
   }
-  .ui-drop .tap {
+  .file .tap,
+  .send .tap {
     right: -12px;
-    top: 70%;
+    top: 65%;
   }
   .tap::before {
     content: '';
@@ -441,12 +544,10 @@ const START = 'start mandarinmaxxing';
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 1.5px solid var(--accent);
+    border: 1.500px solid var(--accent);
     opacity: 0;
-    animation: shot-tap 3.6s ease-out infinite;
+    animation: ins-tap 2.4s ease-out infinite;
   }
-  .shot:nth-child(2) .tap::before { animation-delay: 1.2s; }
-  .shot:nth-child(3) .tap::before { animation-delay: 2.4s; }
   .hand {
     position: absolute;
     inset: 0;
@@ -458,31 +559,41 @@ const START = 'start mandarinmaxxing';
     stroke-linejoin: round;
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
   }
-  @keyframes shot-tap {
+  @keyframes ins-tap {
     0% { transform: scale(0.4); opacity: 0; }
-    6% { opacity: 0.9; }
-    28%, 100% { transform: scale(1.9); opacity: 0; }
+    8% { opacity: 0.9; }
+    40%, 100% { transform: scale(1.9); opacity: 0; }
   }
-  @keyframes shot-drop {
-    0% { transform: translate(26px, -30px); opacity: 0; }
-    10% { opacity: 1; }
-    30%, 100% { transform: none; opacity: 1; }
+  @keyframes ins-drop {
+    0% { transform: translate(40px, -46px); opacity: 0; }
+    12% { opacity: 1; }
+    34%, 100% { transform: none; opacity: 1; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .tap::before,
-    .ui-drop .file {
-      animation: none;
-    }
+  /* the instruction for the step in view, with its line to copy when there is one */
+  .ins-notes {
+    display: grid;
   }
-  @media (max-width: 720px) {
-    .shots {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .ui {
-      height: 132px;
-      max-width: 320px;
-    }
+  .ins-note {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s 0.25s;
+  }
+  .ins-note.on {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.1s, 0s;
+  }
+  .ins-note p,
+  .extra p {
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--text-soft);
+    opacity: 0.8;
   }
   .copy {
     align-self: stretch;
@@ -537,5 +648,34 @@ const START = 'start mandarinmaxxing';
   }
   .foot a:hover {
     color: var(--text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tap::before,
+    .scr.on .file {
+      animation: none;
+    }
+  }
+  @media (max-width: 640px) {
+    /* on a phone the steps are five numbers, and the name of the step is in the note under the window */
+    .ins-step {
+      justify-content: center;
+      padding: 10px 0;
+    }
+    .ins-step :global(.rl-t) {
+      display: none;
+    }
+    .app {
+      height: 280px;
+    }
+    .side {
+      width: 150px;
+    }
+    .scr {
+      padding: 14px;
+    }
+    .menu {
+      right: 14px;
+      top: 84px;
+    }
   }
 </style>
