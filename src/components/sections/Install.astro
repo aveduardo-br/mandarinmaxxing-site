@@ -84,10 +84,11 @@ const NOTES = [
             </div>
             <!-- 2 · the Plugins page; the cursor clicks Add and the menu opens -->
             <div class="scr" data-ins-screen aria-hidden="true">
-              <div class="h-serif">Plugins</div>
+              <div class="ptitle"><span class="h-serif">Plugins</span><span class="more">···</span></div>
               <div class="tools">
                 <span class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4" /><path d="m10 10 3 3" /></svg> Search</span>
-                <span class="lightbtn" data-ins-add>Add <i>⌄</i></span>
+                <svg class="filter" viewBox="0 0 16 16"><path d="M3 4.5h10M4.5 8h7M6 11.5h4" /></svg>
+                <span class="lightbtn addbtn" data-ins-add>Add <svg viewBox="0 0 16 16"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" /></svg></span>
               </div>
               <div class="menu">
                 <div class="row hot" data-go="2" data-n="upload"><svg viewBox="0 0 16 16"><path d="M8 11V3m0 0L5 6m3-3 3 3M3 13h10" /></svg> Upload plugin</div>
@@ -99,17 +100,15 @@ const NOTES = [
                 <div class="row"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11" /></svg> Add marketplace</div>
               </div>
               <div class="chips"><span class="chip on">All</span><span class="chip">Connectors</span><span class="chip">Skills</span></div>
-              <i class="bar w30"></i><i class="bar w60"></i><i class="bar w50"></i>
+              <div class="phead"><span>Your plugins</span><span>Show all →</span></div>
+              <div class="pitem"><i class="sq"></i><span><i class="bar w30"></i><i class="bar w50"></i></span></div>
+              <div class="pitem"><i class="sq"></i><span><i class="bar w40"></i><i class="bar w60"></i></span></div>
             </div>
             <!-- 3 · Upload a plugin: the cursor drags the ZIP into the box -->
             <div class="scr" data-ins-screen aria-hidden="true">
               <div class="back">← Plugins</div>
               <div class="h-sans">Upload a plugin</div>
               <p class="udesc">Add a plugin to your workspace from a .zip or .plugin archive, or a skill from a .skill, .zip, or .md file.</p>
-              <div class="uinfo">
-                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 7.5v3M8 5.3v.2" /></svg>
-                Only upload plugins you trust, because Anthropic doesn’t control what they do.
-              </div>
               <div class="lbl">Plugin file</div>
               <div class="zone">
                 <span class="zhint">
@@ -632,9 +631,65 @@ const NOTES = [
     color: #e6e6e6;
     font-weight: 500;
   }
+  .ptitle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .more {
+    color: #9a9a9a;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
   .tools {
     display: flex;
+    align-items: center;
     gap: 10px;
+  }
+  .tools .filter {
+    width: 16px !important;
+    height: 16px !important;
+    color: #b4b4b4;
+  }
+  .addbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .addbtn svg {
+    width: 12px !important;
+    height: 12px !important;
+    stroke-width: 1.6 !important;
+  }
+  .phead {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .phead span:last-child {
+    font-weight: 400;
+    font-size: 12px;
+  }
+  .pitem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 4px;
+  }
+  .pitem .sq {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: #2a2a2a;
+  }
+  .pitem span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
   .search {
     flex: 1;
@@ -697,7 +752,6 @@ const NOTES = [
     padding: 2px;
     border-radius: 8px;
     background: #202020;
-    margin-bottom: 8px;
   }
   .chip {
     padding: 4px 9px;
@@ -747,15 +801,6 @@ const NOTES = [
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .uinfo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border: 1px solid #333;
-    border-radius: 10px;
-    color: #e6e6e6;
   }
   .uwait {
     align-self: center;
