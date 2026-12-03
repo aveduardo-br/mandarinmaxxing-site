@@ -18,7 +18,7 @@ const items: Item[] = [
         id: 'faq-built',
         q: 'How is it being built?',
         a: [
-          'One version at a time. The words of each level were grouped by hand into lessons, one situation each, and checked by script so none is missing. Each new version is tested on simulated lessons before it goes out, to catch lessons that use words you haven’t met or forget the older ones.',
+          'One version at a time. The words of each level were grouped by hand into situations and checked by script so none is missing. Each new version is tested on simulated lessons before it goes out, to catch lessons that use words you haven’t met or forget the older ones.',
           `It’s far from finished. Everything, tests included, is <a href="${SKILL_REPO}#how-its-made" target="_blank" rel="noopener">on GitHub ↗</a>.`,
         ],
       },
@@ -28,7 +28,7 @@ const items: Item[] = [
     id: 'faq-levels',
     q: 'Which levels does it cover?',
     a: [
-      'HSK 1 to 4 are ready: 2,000 words, grouped by hand into 134 lessons, each one a situation. Every level has exactly the words of the same official level, and opens with a short jump start: the words every later lesson uses.',
+      'HSK 1 to 4 are ready: 2,000 words, grouped by hand into 134 situations. Every level has exactly the words of the same official level, and opens with a short jump start: the words every later lesson uses.',
       'When you finish a level, the course moves on to the next one, and words from the level you finished keep coming back. HSK 5 and 6 aren’t ready yet: their word lists are included, and their maps will be written and checked like the others.',
       'The word list is the HSK syllabus released in November 2025.',
     ],
@@ -38,7 +38,7 @@ const items: Item[] = [
         q: 'Can I start in the middle?',
         a: [
           'Yes. Tell the skill the level or the lesson you want to pick up from, and the course starts there. Words from the levels below count as known, and you can mark earlier lessons of your level as known too: they leave your course, and their words come with a reminder when a lesson uses them.',
-          'You can also move a lesson earlier or later, or change your pace, at any point.',
+          'You can also move a situation earlier or later, or change your pace, at any point.',
         ],
       },
       {
@@ -51,10 +51,10 @@ const items: Item[] = [
       },
       {
         id: 'faq-length',
-        q: 'How long does a day of study take?',
+        q: 'How long is a lesson?',
         a: [
-          'From half an hour to an hour: a review, three rounds of practice and, if you turn audio on, some listening. The practice follows the number of new words, so a day with few words ends sooner. The very first ones take ten or fifteen minutes, because you know almost no words yet, and you can always ask for a shorter session.',
-          'A lesson is one situation. You study it in parts, one part a day.',
+          'From half an hour to an hour: a review, three rounds of practice and, if you turn audio on, some listening. The practice follows the number of new words, so a lesson with few words ends sooner. The very first lessons take ten or fifteen minutes, because you know almost no words yet, and you can always ask for a shorter session.',
+          'A situation is studied over a few lessons. In the chat the header shows where you are, as in “Lesson 13 · part 2 of 4”.',
         ],
       },
       {
@@ -89,7 +89,7 @@ const items: Item[] = [
         id: 'faq-help',
         q: 'Can I help?',
         a: [
-          `Please do. Say what felt off: a word in the wrong lesson, a part that dragged, a situation that’s missing. It all starts with <a href="${SKILL_ISSUES}" target="_blank" rel="noopener">an issue on GitHub ↗</a>, in any language.`,
+          `Please do. Say what felt off: a word in the wrong situation, a lesson that dragged, a situation that’s missing. It all starts with <a href="${SKILL_ISSUES}" target="_blank" rel="noopener">an issue on GitHub ↗</a>, in any language.`,
           `What you send becomes part of the project, and you’re credited for it. <a href="${SKILL_CONTRIBUTING}" target="_blank" rel="noopener">How contributing works ↗</a>`,
         ],
       },

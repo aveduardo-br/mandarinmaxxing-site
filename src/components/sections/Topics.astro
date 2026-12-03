@@ -156,7 +156,7 @@ const stripData = levelData[0].topics.map((t) => t.strip);
   </div>
   <p class="prose">
     mandarinmaxxing starts from the other end: first a situation of everyday life, then the words you’d need in it.
-    Neither way is wrong. These are lessons of HSK by mandarinmaxxing, ten from each level:
+    Neither way is wrong. These are situations of HSK by mandarinmaxxing, ten from each level:
   </p>
 
   <!-- outside .topics-wrap, whose overflow clip would cut the examples tag. The level switch: HSK in black tiles, the level in an orange one; a click shows the next level -->
@@ -1013,7 +1013,7 @@ const stripData = levelData[0].topics.map((t) => t.strip);
     const h = hover === active ? -1 : hover;
     const span = (cls: string, text: string) => `<span class="${cls}">${text}</span>`;
     const head = (d: (typeof data)[number], cls: string) =>
-      `${span(cls, String(d.inBook))} of this lesson’s ${d.count} words are in the textbooks.`;
+      `${span(cls, String(d.inBook))} of this situation’s ${d.count} words are in the textbooks.`;
 
     // a word of the open topic: its square lights up, the rest of the topic dims. The first line
     // stays; only the second one changes to the word.
@@ -1048,7 +1048,7 @@ const stripData = levelData[0].topics.map((t) => t.strip);
     } else {
       // the hovered situation if there is one, otherwise the open one
       const d = data[h < 0 ? active : h];
-      lines(head(d, h < 0 ? 'w' : 'o'), span('dim', `Spread over ${les(d.lessons.length)} in the books. Here they’re one lesson.`), back);
+      lines(head(d, h < 0 ? 'w' : 'o'), span('dim', `Spread over ${les(d.lessons.length)} in the books. Here they’re one situation.`), back);
     }
   }
   render();

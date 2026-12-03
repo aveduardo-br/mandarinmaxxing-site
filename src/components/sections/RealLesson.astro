@@ -38,7 +38,7 @@ const vocabJs = `https://cdn.jsdelivr.net/gh/aveduardo-br/mandarinmaxxing@${SKIL
 // the right when the side nav leaves no room for it; below 1180 px wide there's no room on either side and
 // they're left out. They open from their centre, then the arrow draws itself (RealLesson script).
 const NOTES = [
-  { step: 0, side: 'l', at: 'review', label: 'Review first', text: 'Every part opens with the last part’s words, in sentences you haven’t seen.' },
+  { step: 0, side: 'l', at: 'review', label: 'Review first', text: 'Every lesson opens with the last lesson’s words, in sentences you haven’t seen.' },
   { step: 0, side: 'r', at: 'write', label: 'You write it', text: 'Answers are typed in Mandarin. Pinyin is fine at the start.' },
   { step: 1, side: 'l', at: 'hanzi', label: 'Hover and click', text: 'Hover a Hanzi to see how it’s written. Click it to hear how it sounds.' },
   { step: 1, side: 'r', at: 'phrase', label: 'Chunks', text: 'Ready-made phrases: swap one word and they still work.' },
@@ -57,9 +57,9 @@ const steps = [
 
 <Section id="lesson" num="03" title="A real lesson" head="One day of study," sub="as it happens in the chat.">
   <p class="prose">
-    Every lesson happens in the chat, and you study it in parts. Each part goes the same way: a review of the last
-    one, a few new words, then practice with them. You’re in control: you choose your level, how many new words a
-    day, and how much practice you do. This one is from HSK 1, Lesson 13, Shopping and paying.
+    Every lesson happens in the chat and goes the same way: a review of the last lesson, a few new words, then
+    practice with them. You’re in control: you choose your level, how many new words a lesson brings, and how much
+    practice you do. This one is from HSK 1: Shopping and paying.
   </p>
 
   <div class="rl" data-rl>
@@ -95,13 +95,13 @@ const steps = [
         <div class="rl-track" data-rl-track>
           <!-- 1 · Review -->
           <div class="rl-screen on" id="rl-screen-0" role="tabpanel" data-screen>
-            <div data-cap="Three words in the part before, so three review sentences: buy, things and shop." class="rl-msg">
+            <div data-cap="Three words in the lesson before, so three review sentences: buy, things and shop." class="rl-msg">
               <p><b>HSK 1 · Lesson 13 · Shopping and paying · part 2 of 4</b></p>
               <p data-note-at="review"><b>Review 1 of 3</b></p>
               <p>Translate into Mandarin:<br /><span data-note-alt="review">What do you want to buy this afternoon?</span></p>
             </div>
             <div data-cap="There’s no multiple choice anywhere in a lesson." class="rl-user" lang="zh-Hans">你今天下午想买什么？</div>
-            <div data-cap="Older words ride along: “this morning” was taught seven parts ago." class="rl-msg">
+            <div data-cap="Older words ride along: “this morning” was taught seven lessons ago." class="rl-msg">
               <p><span class="ok">Right.</span></p>
               <p><b>Review 2 of 3</b></p>
               <p>Mom went shopping this morning.</p>
@@ -148,7 +148,7 @@ const steps = [
               <p>Apples are too expensive, I won’t buy them.</p>
             </div>
             <div data-cap="One thing is missing here: 太 needs 了 at the end." class="rl-user" lang="zh-Hans">苹果太贵，我不买了。</div>
-            <div data-cap="What you miss isn’t scored. It comes back at the start of your next part." class="rl-msg">
+            <div data-cap="What you miss isn’t scored. It comes back at the start of your next lesson." class="rl-msg">
               <p>Close. You wrote:</p>
               <p class="rl-quote" lang="zh-Hans" data-note-at="fix">苹果太贵，我不买了。</p>
               <p data-note-alt="fix"><b class="zh">太…了</b> <i>tài…le</i> (too…): 太 takes 了 at the end.</p>
