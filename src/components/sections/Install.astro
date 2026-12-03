@@ -2,8 +2,9 @@
 // Section 06 — Install. The download button first, then the path inside the Claude app, shown the way
 // section 03 shows a lesson: four numbered steps on top, one app window under them, and floating notes
 // with hand-drawn arrows over it. The window is a mock-up of the Claude app (sidebar always there, the
-// Plugins page with its Add menu, Upload a plugin, a project page). One cursor walks through it: it
-// travels to each target, clicks, opens the menu, drags the ZIP into the box. Names are the app's as of
+// Plugins page with its Add menu, Upload a plugin, a project page). One cursor walks through it along
+// curved paths: it travels to each target, clicks, opens the menu, drags the ZIP into the box. Scenes cut
+// from one to the next as pages do in the app, and their pieces step up into place. Names are the app's as of
 // December 2026 (Plugins → Add → Upload plugin; a project has Instructions, Context, Memory, Scheduled).
 // Under 1180px there is no room for the floating notes: a line of text under the window says the step.
 import Section from '../Section.astro';
@@ -236,15 +237,33 @@ const NOTES = [
       if (!placed) { pos = a; placed = true; }
       const t = dur ? Math.min(1, (now - t0) / dur) : 1;
       const e = ease(t);
-      pos = t >= 1 ? a : { x: from.x + (a.x - from.x) * e, y: from.y + (a.y - from.y) * e };
+      if (t >= 1) pos = a;
+      else {
+        // the straight way there, plus a bow to one side that swells late and closes on arrival: the
+        // arc of a hand, the idea behind Bezier-curve cursor libraries such as ghost-cursor
+        const dx = a.x - from.x;
+        const dy = a.y - from.y;
+        const len = Math.hypot(dx, dy) || 1;
+        let nx = -dy / len;
+        let ny = dx / len;
+        if (ny + 0.3 * nx < 0) { nx = -nx; ny = -ny; }
+        const bow = Math.min(64, Math.max(8, len * 0.2)) * Math.sin(Math.PI * Math.pow(e, 1.5));
+        pos = { x: from.x + dx * e + nx * bow, y: from.y + dy * e + ny * bow };
+      }
       cur.style.transform = `translate(${pos.x - 9.6}px,${pos.y - 2.8}px)`;
       if (held) { const r = rest(); chip.style.transform = `translate(${pos.x - HOLD.x - r.x}px,${pos.y - HOLD.y - r.y}px)`; }
       if (arrived && t >= 1) { const f = arrived; arrived = null; f(); }
       requestAnimationFrame(frame);
     };
-    const moveTo = (f: () => P, ms = 1000) => new Promise<void>((res) => { from = { ...pos }; aim = f; t0 = performance.now(); dur = still ? 0 : ms; arrived = res; });
+    const moveTo = (f: () => P, ms = 900) => new Promise<void>((res) => { from = { ...pos }; aim = f; t0 = performance.now(); dur = still ? 0 : ms; arrived = res; });
     const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, still ? 0 : ms));
-    const press = async () => { cur.classList.remove('press'); void cur.offsetWidth; cur.classList.add('press'); await wait(380); };
+    // a click: the hand dips, its ring opens, and what was clicked answers
+    const press = async (el?: HTMLElement) => {
+      cur.classList.remove('press'); void cur.offsetWidth; cur.classList.add('press');
+      if (el) { el.classList.add('tapped'); setTimeout(() => el.classList.remove('tapped'), 260); }
+      await wait(300);
+    };
+    let onEl: HTMLElement | undefined;
 
     /* ---------- the floating notes, with their arrows (as in section 03) ---------- */
     const NS = 'http://www.w3.org/2000/svg';
@@ -385,27 +404,29 @@ const NOTES = [
       cur.classList.remove('idle');
       clearNotes();
       // going one step on, the cursor first clicks what it was pointing at
-      if (!first && n === prev + 1) { await press(); if (!live()) return; }
+      if (!first && n === prev + 1) { await press(onEl); if (!live()) return; }
       held = false;
       chip.style.transform = '';
       screens[1].classList.remove('open');
-      screens[2].classList.remove('has-file');
+      screens[2].classList.remove('has-file', 'over', 'dropped');
       show(n);
-      if (n === 0) await moveTo(() => pt(plug, true));
+      onEl = undefined;
+      if (n === 0) { await moveTo(() => pt(plug, true)); onEl = plug; }
       if (n === 1) {
-        await moveTo(() => pt(addBtn), 1100);
+        await moveTo(() => pt(addBtn), 1000);
         if (!live()) return;
-        await wait(200);
-        await press();
+        await wait(120);
+        await press(addBtn);
         if (!live()) return;
         screens[1].classList.add('open');
-        await wait(450);
+        await wait(320);
         if (!live()) return;
-        await moveTo(() => pt(upRow, true), 800);
+        await moveTo(() => pt(upRow, true), 700);
+        onEl = upRow;
       }
       if (n === 2) {
         // the file comes in from above the box, held by the cursor, and is let go inside it
-        await wait(500);
+        await wait(250);
         if (!live()) return;
         const z = zone.getBoundingClientRect();
         const c = chip.getBoundingClientRect();
@@ -413,23 +434,26 @@ const NOTES = [
         await moveTo(() => { const r = rest(); return { x: r.x + 150, y: r.y - 96 }; }, 900);
         if (!live()) return;
         held = true;
-        screens[2].classList.add('has-file');
-        await wait(350);
+        screens[2].classList.add('has-file', 'over');
+        await wait(300);
         if (!live()) return;
-        await moveTo(() => { const r = rest(); return { x: r.x + HOLD.x, y: r.y + HOLD.y }; }, 1200);
+        await moveTo(() => { const r = rest(); return { x: r.x + HOLD.x, y: r.y + HOLD.y }; }, 1100);
         if (!live()) return;
         held = false;
         chip.style.transform = '';
-        await press();
+        screens[2].classList.remove('over');
+        screens[2].classList.add('dropped');
+        await wait(350);
         if (!live()) return;
-        await moveTo(() => pt(upBtn), 1000);
+        await moveTo(() => pt(upBtn), 900);
+        onEl = upBtn;
       }
       if (n === 3) {
-        await moveTo(() => pt(pbox), 1200);
+        await moveTo(() => pt(pbox), 1100);
         if (!live()) return;
-        await wait(900);
+        await wait(700);
         if (!live()) return;
-        await moveTo(() => pt(send), 1000);
+        await moveTo(() => pt(send), 900);
       }
       if (!live()) return;
       cur.classList.add('idle');
@@ -546,7 +570,16 @@ const NOTES = [
     padding: 6px 8px;
     border-radius: 7px;
     white-space: nowrap;
-    transition: background-color 0.6s ease;
+    transition: background-color 0.18s ease, transform 0.12s ease, filter 0.12s ease;
+  }
+  /* what the cursor clicks gives a little under it */
+  .tapped {
+    transform: scale(0.96);
+    filter: brightness(1.35);
+  }
+  .lightbtn,
+  .darkbtn {
+    transition: transform 0.12s ease, filter 0.12s ease, opacity 0.3s ease;
   }
   .row.hot,
   .ins:not([data-at='3']) .s-plug {
@@ -558,14 +591,22 @@ const NOTES = [
     font-size: 11px;
     color: #8a8a8a;
   }
+  /* the project comes up into the sidebar from below, its label first */
   .pinned,
   .s-proj {
     opacity: 0;
-    transition: opacity 1s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.6s ease;
+    transform: translateY(12px);
   }
   .ins[data-at='3'] .pinned,
   .ins[data-at='3'] .s-proj {
     opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s ease 0.15s,
+      transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.15s;
+  }
+  .ins[data-at='3'] .s-proj {
+    transition-delay: 0.28s;
   }
   .ins[data-at='3'] .s-proj {
     background: #2e2e2e;
@@ -578,7 +619,8 @@ const NOTES = [
     flex: 1;
     min-width: 0;
   }
-  /* a scene gives way to the next in a slow cross-fade, ease in and out */
+  /* a scene replaces the last at once, as a page does in the app; then its pieces step up into place,
+     one after the other */
   .scr {
     position: absolute;
     inset: 0;
@@ -586,16 +628,22 @@ const NOTES = [
     display: flex;
     flex-direction: column;
     gap: 10px;
-    opacity: 0;
     visibility: hidden;
-    transition:
-      opacity 1s cubic-bezier(0.65, 0, 0.35, 1),
-      visibility 0s 1s;
   }
   .scr.on {
-    opacity: 1;
     visibility: visible;
-    transition-delay: 0s, 0s;
+  }
+  .scr.on > *:not(.menu) {
+    animation: ins-rise 0.42s cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+  }
+  .scr.on > :nth-child(2) { animation-delay: 0.04s; }
+  .scr.on > :nth-child(3) { animation-delay: 0.08s; }
+  .scr.on > :nth-child(4) { animation-delay: 0.12s; }
+  .scr.on > :nth-child(5) { animation-delay: 0.16s; }
+  .scr.on > :nth-child(6) { animation-delay: 0.2s; }
+  .scr.on > :nth-child(n + 7) { animation-delay: 0.24s; }
+  @keyframes ins-rise {
+    from { opacity: 0; transform: translateY(10px); }
   }
   .bar {
     display: block;
@@ -730,11 +778,11 @@ const NOTES = [
     background: #222;
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
     opacity: 0;
-    transform: translateY(-6px) scale(0.97);
+    transform: translateY(-8px) scale(0.92);
     transform-origin: top right;
     transition:
-      opacity 0.4s cubic-bezier(0.65, 0, 0.35, 1),
-      transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+      opacity 0.14s ease,
+      transform 0.26s cubic-bezier(0.2, 1.25, 0.35, 1);
   }
   .scr.open .menu {
     opacity: 1;
@@ -806,17 +854,16 @@ const NOTES = [
     align-self: center;
     margin-left: 6px;
     color: #9a9a9a;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.2s ease;
   }
-  .scr.has-file .uwait {
+  .scr.dropped .uwait {
     opacity: 0;
   }
   /* Upload is dim until there is a file, as in the app */
   .hotbtn {
     opacity: 0.35;
-    transition: opacity 0.5s ease;
   }
-  .scr.has-file .hotbtn {
+  .scr.dropped .hotbtn {
     opacity: 1;
   }
   .file {
@@ -830,10 +877,32 @@ const NOTES = [
     font-size: 11px;
     white-space: nowrap;
     opacity: 0;
-    transition: opacity 0.35s ease;
+    scale: 0.8;
+    transition: opacity 0.15s ease, scale 0.25s cubic-bezier(0.2, 1.3, 0.35, 1), box-shadow 0.2s ease;
   }
   .scr.has-file .file {
     opacity: 1;
+    scale: 1;
+  }
+  /* held over the box: the box lights up and the file lifts; let go, it lands with a small bounce */
+  .zone {
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .scr.over .zone {
+    border-color: var(--accent);
+    background: #241d19;
+  }
+  .scr.over .file {
+    scale: 1.06;
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+  }
+  .scr.dropped .file {
+    animation: ins-land 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  @keyframes ins-land {
+    0% { scale: 1.06; }
+    45% { scale: 0.94; }
+    100% { scale: 1; }
   }
   .btns {
     display: flex;
@@ -1038,7 +1107,10 @@ const NOTES = [
     .cur .hand {
       animation: none !important;
     }
-    .scr,
+    .scr.on > *,
+    .scr.dropped .file {
+      animation: none !important;
+    }
     .menu {
       transition-duration: 0s;
     }
