@@ -2,7 +2,8 @@
 // Section 06 — Install. The download button first, then the path inside the Claude app, shown the way
 // section 03 shows a lesson: numbered steps on top, one app window under them. The window is a mock-up of
 // the Claude app (sidebar, Plugins page, Add menu, Upload a plugin, a project) with a hand on what to
-// click; clicking that spot, or a step, moves on. Names are the app's as of December 2026
+// click. There is one cursor for the whole window: it travels from one target to the next, clicks, opens
+// the Add menu, drags the ZIP into the box. Clicking the spot it points at, or a step, moves on. Names are the app's as of December 2026
 // (Plugins → Add → Upload plugin). Steps 4 and 5 keep their lines as real, copyable text under the window.
 import Section from '../Section.astro';
 import { SKILL_REPO, SKILL_ZIP, SKILL_ISSUES } from '../../data/site';
@@ -36,6 +37,7 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
 
     <div class="rl-win ins-win" aria-hidden="true">
       <div class="rl-bar"><span class="rl-dots"><i></i><i></i><i></i></span></div>
+      <span class="cur" data-ins-cur><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span>
       <div class="app">
         <div class="side">
           <div class="row"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>New</div>
@@ -43,7 +45,7 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
           <div class="row"><svg viewBox="0 0 16 16"><path d="M3 6h10v6.5H3zM4.5 4h7M5.5 2h5" /></svg>Projects</div>
           <div class="row"><svg viewBox="0 0 16 16"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5" /><path d="M3 5.500v6a2 2 0 0 0 2 2h5" /></svg>Artifacts</div>
           <div class="row"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3l2 1.5" /></svg>Scheduled</div>
-          <div class="row hot" data-go="1"><svg viewBox="0 0 16 16"><path d="M6 2v3m4-3v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14" /></svg>Plugins <span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></div>
+          <div class="row hot" data-go="1"><svg viewBox="0 0 16 16"><path d="M6 2v3m4-3v3M4 5h8v2.500a4 4 0 0 1-8 0zM8 11.500V14" /></svg>Plugins</div>
         </div>
         <div class="main">
           <!-- 1 · an empty chat; the hand is on Plugins, in the sidebar -->
@@ -55,10 +57,10 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
             <div class="h-serif">Plugins</div>
             <div class="tools">
               <span class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4" /><path d="m10 10 3 3" /></svg>Search</span>
-              <span class="lightbtn">Add <i>⌄</i></span>
+              <span class="lightbtn" data-ins-add>Add <i>⌄</i></span>
             </div>
             <div class="menu">
-              <div class="row hot" data-go="2"><svg viewBox="0 0 16 16"><path d="M8 11V3m0 0L5 6m3-3 3 3M3 13h10" /></svg>Upload plugin <span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></div>
+              <div class="row hot" data-go="2"><svg viewBox="0 0 16 16"><path d="M8 11V3m0 0L5 6m3-3 3 3M3 13h10" /></svg>Upload plugin</div>
               <div class="row"><svg viewBox="0 0 16 16"><path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.500l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.500l.7-.7" /></svg>Add custom connector</div>
               <hr />
               <div class="row"><svg viewBox="0 0 16 16"><path d="m3 13 1-3.5 7-7 2.5 2.5-7 7z" /></svg>Create a plugin</div>
@@ -76,7 +78,7 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
             <div class="lbl">Plugin file</div>
             <div class="zone">
               <span class="ztext">Drag and drop plugin or skill files here, or browse</span>
-              <span class="file">{FILE}<span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span>
+              <span class="file">{FILE}</span>
             </div>
             <div class="btns"><span class="lightbtn hotbtn" data-go="3">Upload</span><span class="darkbtn">Cancel</span></div>
           </div>
@@ -85,14 +87,14 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
             <div class="pname"><svg viewBox="0 0 16 16"><path d="M3 6h10v6.500H3zM4.5 4h7M5.5 2h5" /></svg>Mandarin</div>
             <div class="pbox" data-go="4">
               <span class="plabel">Instructions</span>
-              <span class="pline">{INSTRUCTIONS}<span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span>
+              <span class="pline">{INSTRUCTIONS}</span>
             </div>
             <div class="composer faint"><i class="bar w40"></i></div>
           </div>
           <!-- 5 · a chat inside the project -->
           <div class="scr" data-ins-screen>
             <div class="pname"><svg viewBox="0 0 16 16"><path d="M3 6h10v6.500H3zM4.5 4h7M5.5 2h5" /></svg>Mandarin</div>
-            <div class="composer"><span>{START}</span><span class="send">↑<span class="tap"><svg class="hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1.1a2 2 0 0 1 1.6 2.2l-.6 4.7a3 3 0 0 1-3 2.6h-3.9a3 3 0 0 1-2.4-1.2L5.3 15a1.4 1.4 0 0 1 2.1-1.8L9 14.5z" /></svg></span></span></div>
+            <div class="composer"><span>{START}</span><span class="send">↑</span></div>
           </div>
         </div>
       </div>
@@ -164,20 +166,113 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
     });
   });
 
-  // the steps: a tab, or the spot under the hand in the window, moves to a step
+  // The steps, and the one cursor that walks through them. Each frame the cursor eases toward the point
+  // it is aiming at, measured live, so it stays right while the sidebar folds or the window resizes.
   const ins = document.querySelector<HTMLElement>('[data-ins]');
   if (ins) {
+    const $ = <T extends HTMLElement = HTMLElement>(q: string) => ins.querySelector<T>(q)!;
     const tabs = [...ins.querySelectorAll<HTMLButtonElement>('[data-ins-step]')];
     const screens = [...ins.querySelectorAll<HTMLElement>('[data-ins-screen]')];
     const notes = [...ins.querySelectorAll<HTMLElement>('[data-ins-note]')];
-    const go = (n: number) => {
+    const win = $('.ins-win');
+    const cur = $('[data-ins-cur]');
+    const plug = $('.side .hot');
+    const addBtn = $('[data-ins-add]');
+    const upRow = $('.menu .hot');
+    const zone = $('.zone');
+    const chip = $('.file');
+    const upBtn = $('.hotbtn');
+    const pbox = $('.pbox');
+    const send = $('.send');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type P = { x: number; y: number };
+    // a point of an element, in the window's own coordinates: its centre, or near its right end
+    const pt = (el: HTMLElement, end = false): P => {
+      const w = win.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      // (on a button the fingertip sits a little right of and under the centre, so the label stays readable)
+      return { x: (end ? r.right - Math.min(26, r.width / 2) : r.left + r.width / 2 + Math.min(12, r.width / 4)) - w.left, y: r.top + r.height / 2 + (end ? 0 : 4) - w.top };
+    };
+    let pos: P = { x: 0, y: 0 };
+    let aim: () => P = () => pt(plug, true);
+    let placed = false;
+    let arrived: (() => void) | null = null;
+    let token = 0;
+    // while the ZIP is held it rides under the cursor: `nat` is where the file rests, inside the box
+    let held = false;
+    let nat: P = { x: 0, y: 0 };
+    const HOLD = { x: 54, y: 8 };
+    const rest = (): P => { const w = win.getBoundingClientRect(); const z = zone.getBoundingClientRect(); return { x: z.left - w.left + nat.x, y: z.top - w.top + nat.y }; };
+    const frame = () => {
+      const a = aim();
+      if (!placed) { pos = a; placed = true; }
+      const k = still ? 1 : 0.13;
+      pos.x += (a.x - pos.x) * k;
+      pos.y += (a.y - pos.y) * k;
+      cur.style.transform = `translate(${pos.x - 9.6}px,${pos.y - 2.8}px)`;
+      if (held) { const r = rest(); chip.style.transform = `translate(${pos.x - HOLD.x - r.x}px,${pos.y - HOLD.y - r.y}px)`; }
+      if (arrived && Math.hypot(a.x - pos.x, a.y - pos.y) < 1.5) { const f = arrived; arrived = null; f(); }
+      requestAnimationFrame(frame);
+    };
+    const moveTo = (f: () => P) => new Promise<void>((res) => { aim = f; arrived = res; });
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, still ? 0 : ms));
+    const press = async () => { cur.classList.remove('press'); void cur.offsetWidth; cur.classList.add('press'); await wait(280); };
+    const show = (n: number) => {
       ins.dataset.at = String(n);
       tabs.forEach((t, i) => { t.classList.toggle('on', i === n); t.setAttribute('aria-selected', i === n ? 'true' : 'false'); });
       screens.forEach((s, i) => s.classList.toggle('on', i === n));
       notes.forEach((s, i) => s.classList.toggle('on', i === n));
     };
+    const go = async (n: number) => {
+      const t = ++token;
+      const live = () => t === token;
+      const prev = Number(ins.dataset.at);
+      cur.classList.remove('idle');
+      // going one step on, the cursor first clicks what it was pointing at
+      if (n === prev + 1) { await press(); if (!live()) return; }
+      held = false;
+      chip.style.transform = '';
+      screens[1].classList.remove('open');
+      screens[2].classList.remove('has-file');
+      show(n);
+      if (n === 0) await moveTo(() => pt(plug, true));
+      if (n === 1) {
+        await moveTo(() => pt(addBtn));
+        if (!live()) return;
+        await press();
+        if (!live()) return;
+        screens[1].classList.add('open');
+        await wait(220);
+        if (!live()) return;
+        await moveTo(() => pt(upRow, true));
+      }
+      if (n === 2) {
+        // the file comes in from above the box, held by the cursor, and is let go inside it
+        const z = zone.getBoundingClientRect();
+        const c = chip.getBoundingClientRect();
+        nat = { x: c.left + c.width / 2 - z.left, y: c.top + c.height / 2 - z.top };
+        await moveTo(() => { const r = rest(); return { x: r.x + 150, y: r.y - 96 }; });
+        if (!live()) return;
+        held = true;
+        screens[2].classList.add('has-file');
+        await wait(260);
+        if (!live()) return;
+        await moveTo(() => { const r = rest(); return { x: r.x + HOLD.x, y: r.y + HOLD.y }; });
+        if (!live()) return;
+        held = false;
+        chip.style.transform = '';
+        await press();
+        if (!live()) return;
+        await moveTo(() => pt(upBtn));
+      }
+      if (n === 3) await moveTo(() => pt(pbox, true));
+      if (n === 4) await moveTo(() => pt(send));
+      if (live()) cur.classList.add('idle');
+    };
     tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
     ins.querySelectorAll<HTMLElement>('[data-go]').forEach((el) => el.addEventListener('click', () => go(Number(el.dataset.go))));
+    requestAnimationFrame(frame);
+    cur.classList.add('idle');
   }
 </script>
 
@@ -246,6 +341,7 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
   }
   /* the window: a mock-up of the Claude app */
   .ins-win {
+    position: relative;
     user-select: none;
     font-size: 12px;
     line-height: 16px;
@@ -402,6 +498,14 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
     border-radius: 12px;
     background: #222;
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .scr.open .menu {
+    opacity: 1;
+    transform: none;
   }
   .menu hr {
     margin: 4px 8px;
@@ -454,8 +558,12 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
     font-size: 11px;
     white-space: nowrap;
   }
-  .scr.on .file {
-    animation: ins-drop 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s infinite backwards;
+  .file {
+    opacity: 0;
+  }
+  .scr.has-file .file {
+    opacity: 1;
+    transition: opacity 0.2s ease;
   }
   .btns {
     display: flex;
@@ -522,37 +630,43 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
     color: #0e0e0e;
     font-weight: 600;
   }
-  /* the hand, and the ring of its click */
-  .tap {
+  /* the one cursor: a hand whose fingertip is the point it aims at, with the ring of its click */
+  .cur {
     position: absolute;
-    right: 8px;
-    top: 50%;
+    top: 0;
+    left: 0;
+    z-index: 5;
     width: 22px;
     height: 22px;
     pointer-events: none;
+    will-change: transform;
   }
-  .file .tap,
-  .send .tap {
-    right: -12px;
-    top: 65%;
-  }
-  .tap::before {
+  .cur::before {
     content: '';
     position: absolute;
-    left: 1px;
-    top: -5px;
+    left: 0.6px;
+    top: -6px;
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 1.500px solid var(--accent);
+    border: 1.5px solid var(--accent);
     opacity: 0;
-    animation: ins-tap 2.4s ease-out infinite;
+  }
+  .cur.idle::before {
+    animation: ins-tap 2.4s ease-out 0.4s infinite;
+  }
+  .cur.press::before {
+    animation: ins-press 0.3s ease-out;
+  }
+  .cur.press .hand {
+    animation: ins-push 0.28s ease-out;
   }
   .hand {
     position: absolute;
     inset: 0;
     width: 22px;
     height: 22px;
+    transform-origin: 9.6px 2.8px;
     fill: #fff;
     stroke: #0e0e0e;
     stroke-width: 1.2;
@@ -564,10 +678,12 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
     8% { opacity: 0.9; }
     40%, 100% { transform: scale(1.9); opacity: 0; }
   }
-  @keyframes ins-drop {
-    0% { transform: translate(40px, -46px); opacity: 0; }
-    12% { opacity: 1; }
-    34%, 100% { transform: none; opacity: 1; }
+  @keyframes ins-press {
+    0% { transform: scale(0.3); opacity: 1; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+  @keyframes ins-push {
+    40% { transform: scale(0.84); }
   }
   /* the instruction for the step in view, with its line to copy when there is one */
   .ins-notes {
@@ -650,9 +766,9 @@ const steps = ['Plugins', 'Add', 'Drop', 'Project', 'Start'];
     color: var(--text);
   }
   @media (prefers-reduced-motion: reduce) {
-    .tap::before,
-    .scr.on .file {
-      animation: none;
+    .cur::before,
+    .cur .hand {
+      animation: none !important;
     }
   }
   @media (max-width: 640px) {
